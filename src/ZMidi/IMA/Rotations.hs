@@ -44,8 +44,9 @@ stdRotations q f = normPriors $ foldr g empty acceptedTimeSigs
 
 -- Considering twelve bins we rotate at bins 0, 3, 6, etc.
 threePerNum :: QBins -> TimeSig -> [(Rot, RPrior)]
-threePerNum (QBins q) ts = reverse $ map f [0, 3 .. ((tsNum ts * q) - 3)]
-  where f x = (Rot (x % q), RPrior 1.0 )
+threePerNum (QBins q) ts = reverse $ map f [0, 3 .. (nrB - 3)]
+  where f x = (Rot (x % nrB), RPrior 1.0 )
+        nrB = tsNum ts * q
  
 -- | normalises the 'Rotations' such that /all/ priors to sum to 1.0
 normPriors :: Rotations -> Rotations

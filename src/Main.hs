@@ -32,7 +32,7 @@ myArgs = [
                  argName  = Just "mode",
                  argData  = argDataRequired "mode" ArgtypeString,
                  argDesc  = "The operation mode (ga-rot|test|ima|profile|\n" ++
-                  "                              store-ima|store-prof|csv-prof)"
+   "                              store-ima|select-bin|csv-prof|train-rot)"
                }
         ,  Arg { argIndex = OutFile,
                  argAbbr  = Just 'o',
