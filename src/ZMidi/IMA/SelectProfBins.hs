@@ -36,6 +36,8 @@ type QBinSelection = Map TimeSig [BarRat]
 getSel :: QBinSelection -> TimeSig -> [BarRat]
 getSel s t = lookupErr ("QBinSelection.getSel: TimeSig not found "++ show t) s t
 
+-- NOTE probably something is going very wrong in the two functions below.
+
 -- removes all bins from an 'NSWProf' that are not specified in a 'QBinSelection'
 filterBin :: Rot -> QBinSelection -> TimeSig -> NSWProf -> NSWProf 
 filterBin r s ts = NSWProf . second (filterWithKey f) . nswprof

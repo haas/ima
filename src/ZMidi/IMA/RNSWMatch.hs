@@ -117,7 +117,7 @@ dontPickMeters = concatMap f
   where f (t, ms) = map (\x -> (t, x)) ms
 
 -- | Given a list of matched results, we look rotation that yielded the best
--- result using the ground truth time signature.
+-- result using the time signature annotated in the data.
 pickMaxRotation :: [(GTMR, [PMatch])] -> Map TimeSig (Map Rot RPrior) 
                 -> Either String (Map TimeSig (Map Rot RPrior))
 pickMaxRotation d m = mapM (fmap pick . filtr) d >>= foldrM toRot m 

@@ -130,7 +130,8 @@ trainRotPrior :: QBinSelection -> [IMAPDF] -> FilePath
               -> Map TimeSig (Map Rot RPrior) 
               -> IO (Map TimeSig (Map Rot RPrior))  
 trainRotPrior s ps fp m = 
-  do let r   = stdRotations (QBins 12) threePerNum
+  do let r   = stdRotations (QBins 12) threePerNum -- This should be happening outside this function
+                                                   -- now it is calculated repeatedly
          f x = pickMaxRotation (matchNSWPStore r s ps x) m
      ima <- readNSWPStoreGeneric fp :: IO (Either String NSWPStore)
      either (\x -> warning fp x >> return m) return (ima >>= f)

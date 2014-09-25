@@ -48,6 +48,13 @@ threePerNum (QBins q) ts = reverse $ map f [0, 3 .. (nrB - 3)]
   where f x = (Rot (x % nrB), RPrior 1.0 )
         nrB = tsNum ts * q
  
+-- threePerNumOLD :: QBins -> TimeSig -> [(Rot, RPrior)]
+-- threePerNumOLD (QBins q) ts = reverse $ map f [0, 3 .. ((tsNum ts * q) - 3)]
+
+  -- where f x = (Rot (x % q), RPrior 1.0 )
+
+
+ 
 -- | normalises the 'Rotations' such that /all/ priors to sum to 1.0
 normPriors :: Rotations -> Rotations
 normPriors r = let s = sumPriors r in M.map (map (second (/ s))) r where
