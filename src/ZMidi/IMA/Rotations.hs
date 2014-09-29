@@ -9,7 +9,7 @@ module ZMidi.IMA.Rotations ( -- * Rotations
                            , threePerNum
                            , normPriors
                            , rotate'
-                           , rotate
+                         --  , rotate
                            -- , normPriorsPerTS
                            , showRotations
                            ) where

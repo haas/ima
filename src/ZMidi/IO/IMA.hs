@@ -7,7 +7,7 @@ module ZMidi.IO.IMA ( readNSWPStoreGeneric
                     , pHeader
                     , readMatchPutLn
                     , trainRotPrior
-                    , selectMaxWeightBins
+                    , sumNSWProfs
                     -- | * Printing
                     , printMatchLine
                     , printMatchAgr
@@ -143,12 +143,12 @@ pHeader = putStrLn "Annotated\tEstimated\tMatch\tLog-Prob\tAnnotated\tEstimated\
 -- QBin Selection
 --------------------------------------------------------------------------------
 
-selectMaxWeightBins :: FilePath -> Map TimeSig NSWProf -> IO (Map TimeSig NSWProf)
-selectMaxWeightBins fp m = do d <- readNSWPStoreGeneric fp 
-                              case d >>= sumNSWProf m of
-                                Left  w -> warning fp w >> return m
-                                Right p -> return p 
-
+sumNSWProfs :: FilePath -> Map TimeSig NSWProf -> IO (Map TimeSig NSWProf)
+sumNSWProfs fp m = do d <- readNSWPStoreGeneric fp 
+                      case d >>= sumNSWProf m of
+                        Left  w -> warning fp w >> return m
+                        Right p -> return p 
+                      
         
 --------------------------------------------------------------------------------
 -- Printing the Inner Metrical Analysis
@@ -170,9 +170,13 @@ printIMA m = mapM_ (starMeter (ticksPerBeat . qMidiScore $ m))
     -- prints one line e.g. "  2112:   2.2 -  1 /  2 1D : 397392 ***************"
     toLine :: Time -> TimeSig -> Timed (Maybe ScoreEvent, SWeight) -> IO ()
     toLine os x (Timed g (se,w)) = 
-      let (br, bib, BeatRat r) = getBeatInBar x tb g
-      in putStrLn (printf ("%6d: %3d.%1d - %2d / %2d" ++ showMSE se ++ ": %6d " ++ toStar w) 
-                  (g+os) br bib (numerator r) (denominator r) w)
+      let (br, BarRat r) = getBarRat x tb g
+      in putStrLn (printf ("%6d: %3d - %2d / %2d" ++ showMSE se ++ ": %6d " ++ toStar w) 
+                  (g+os) br (numerator r) (denominator r) w)
+
+      -- let (br, bib, BeatRat r) = getBeatInBar x tb g
+      -- in putStrLn (printf ("%6d: %3d.%1d - %2d / %2d" ++ showMSE se ++ ": %6d " ++ toStar w) 
+                  -- (g+os) br bib (numerator r) (denominator r) w)
                   
     d = fromIntegral . maximum . map (snd . getEvent) $ s :: Double
     

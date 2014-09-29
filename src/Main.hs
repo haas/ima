@@ -155,7 +155,7 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
             (GARot, Right d) -> do p <- p' ; s <- s' 
                                    runGA (QBins 12) s p out d  
           
-            (SelBin,Right d) -> foldrDir selectMaxWeightBins empty d 
+            (SelBin,Right d) -> foldrDir sumNSWProfs empty d 
                                    >>= writeJSON out . selectQBins 8
             (SelBin,Left  _) -> usageError arg "We need a directory to select the heaviest bins"
 
