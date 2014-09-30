@@ -40,7 +40,7 @@ instance ToField    TimeSig  where
 instance ToRecord RNSWProf where
   toRecord (RNSWProf ts p) = record (toField ts : map toField p)
 
-
+-- | outputs just the weigths in a 'RNSWProf' as a list of Doubles
 toDoubles :: RNSWProf -> [Double]
 toDoubles (RNSWProf t w) = map nsweight w
 
@@ -59,10 +59,10 @@ toCSV s n =
 toRNSWProfWithTS :: Rot -> TimeSig -> QBinSelection -> NSWProf -> RNSWProf
 toRNSWProfWithTS r ts s = RNSWProf ts . filterToList r s ts
             
--- writes a CSV Header to a file 
+-- | writes a CSV Header to a file 
 genHeader :: QBinSelection -> String
 genHeader m = (++ "\n") . intercalate "," $ "meter" : 
-              (map printKey . fromJust . M.lookup (TimeSig 4 4 0 0) $ m)
+              (map printKey . fromJust . M.lookup (TimeSig 4 4 0 0) $ m) where
             
-printKey :: BarRat -> String
-printKey (BarRat br) = show (numerator br) ++ "." ++ show (denominator br)            
+  printKey :: BarRat -> String
+  printKey (BarRat br) = show (numerator br) ++ "." ++ show (denominator br)            

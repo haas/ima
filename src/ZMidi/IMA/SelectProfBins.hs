@@ -14,7 +14,7 @@ module ZMidi.IMA.SelectProfBins ( getSel
 import ZMidi.Score.Datatypes         -- ( TimeSig (..) , Beat(..) , BeatRat (..) )
 import ZMidi.IMA.Internal             ( lookupErr )
 import ZMidi.IMA.NSWProf
-import ZMidi.IMA.Rotations            ( Rot (..), rotate' )
+import ZMidi.IMA.Rotations            ( Rot (..), rotate )
 import ZMidi.IMA.GTInfo               ( GTMR (..) )
 import Data.List                      ( sort, sortBy )
 import Data.Foldable                  ( foldrM )
@@ -36,13 +36,11 @@ type QBinSelection = Map TimeSig [BarRat]
 getSel :: QBinSelection -> TimeSig -> [BarRat]
 getSel s t = lookupErr ("QBinSelection.getSel: TimeSig not found "++ show t) s t
 
--- NOTE probably something is going very wrong in the two functions below.
-
 -- removes all bins from an 'NSWProf' that are not specified in a 'QBinSelection'
 filterBin :: Rot -> QBinSelection -> TimeSig -> NSWProf -> NSWProf 
 filterBin r s ts = NSWProf . second (filterWithKey f) . nswprof
 
-  where l = map (rotate' r) . getSel s $ ts 
+  where l = map (rotate r) . getSel s $ ts 
         
         f :: BarRat -> a -> Bool
         f k _ = k `elem` l
@@ -59,7 +57,7 @@ filterToList r s ts (NSWProf (_,p)) = map fnd . fromJust . M.lookup ts $ s
         
         -- TODO: unify the alpha parameter!
         
-        fnd k = findWithDefault (NSWeight 0) (rotate' r k) p
+        fnd k = findWithDefault (NSWeight 0) (rotate r k) p
 
 --------------------------------------------------------------------------------
 -- Create a QBinSelection based on the most heaviest bins

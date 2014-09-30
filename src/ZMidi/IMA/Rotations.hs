@@ -8,9 +8,7 @@ module ZMidi.IMA.Rotations ( -- * Rotations
                            , stdRotations
                            , threePerNum
                            , normPriors
-                           , rotate'
-                         --  , rotate
-                           -- , normPriorsPerTS
+                           , rotate
                            , showRotations
                            ) where
 
@@ -47,14 +45,7 @@ threePerNum :: QBins -> TimeSig -> [(Rot, RPrior)]
 threePerNum (QBins q) ts = reverse $ map f [0, 3 .. (nrB - 3)]
   where f x = (Rot (x % nrB), RPrior 1.0 )
         nrB = tsNum ts * q
- 
--- threePerNumOLD :: QBins -> TimeSig -> [(Rot, RPrior)]
--- threePerNumOLD (QBins q) ts = reverse $ map f [0, 3 .. ((tsNum ts * q) - 3)]
 
-  -- where f x = (Rot (x % q), RPrior 1.0 )
-
-
- 
 -- | normalises the 'Rotations' such that /all/ priors to sum to 1.0
 normPriors :: Rotations -> Rotations
 normPriors r = let s = sumPriors r in M.map (map (second (/ s))) r where
@@ -104,36 +95,18 @@ instance FromField Rot where
                       0 -> pure $ Rot (0 % 1)
                       -- parse (<Int>)<somthing><Int>
                       _ -> pure $ Rot (num % (fst . pInt $ BC.drop 1 x))
-      
--- NOTE: if we use BarRat's internally rotating becomes trivial: we can just
--- add (clockwise) or subtract (counter clockwise) the rotation to get the
--- new BarRat. We should only check whether the result is > 1 or < 0 
+
 
 -- | Rotates a BarRat clockwise
 -- TODO: remove the positivity check, as we don't use any negative rotations
-rotate' :: Rot -> BarRat -> BarRat 
-rotate' (Rot r) (BarRat b) 
+rotate :: Rot -> BarRat -> BarRat 
+rotate (Rot r) (BarRat b) 
   | d >= 0 && d <= 1 && r < 1 = BarRat m 
   | otherwise                 = error ("rotate: invalid rotation " ++ show r)
       where (d,m) = ratDivMod (b + r) 
                                
 ratDivMod :: Integral a => Ratio a -> (a, Ratio a)
 ratDivMod r = let d = denominator r in second (% d) (numerator r `divMod` d)
-
--- | Applies a metrical offset ('Rot') to a ('Beat', 'BeatRat'), basically
--- "rotating" the profile with this offset. We rotate in a forward direction.
--- Hence, say that an upbeat of one beat has been missed, we can correct this
--- with a rotation of 3 * 'QBins' in case of a 4/4 meter.
-rotate :: QBins -> TimeSig -> Rot -> (Beat, BeatRat) -> (Beat, BeatRat)
-rotate q@(QBins k) (TimeSig n _ _ _) (Rot r) (Beat b, BeatRat x) =
-  let -- get a common divider
-      nx      = getNumForQBins q x
-      nr      = getNumForQBins q r
-      -- we rotate forward: the rotation is added to the current beat position
-      (a, r') = (nr + nx) `divMod` k
-      b'      = succ $ (pred b + a) `mod` n
-  in  ( Beat b' , BeatRat ( r' % k) )
-rotate _ _ _ _ = error "SelectQBins.rotate: invalid arguments"
 
 showRotations :: Rotations -> String
 showRotations = foldrWithKey showRPs "" where
