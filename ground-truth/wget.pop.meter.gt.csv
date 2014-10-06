@@ -3,45 +3,45 @@ D:\DATA\midi\wget\pop\test\2_pac-california_love.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\5ive-dont_wanna_let_you_go.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\adele-ill_be_waiting.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\adele-set_fire_to_the_rain.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\alan_jackson-meu_grito_amor.mid,'4/4',1 % 4,,"There is a one beat meter segment at the start of the piece that should not have been there. Hence, this lost beat should be added to the rotation"
-D:\DATA\midi\wget\pop\test\bad_english-when_i_see_you_smile_with_lyrics.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\beatles-twist_and_shout.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\black_eyed_peas-rock_that_body.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\celine_dion-cest_pour_vivre.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\christina_aguilera-genie_in_a_bottle.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\coco_lee-a_love_before_time.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\coco_lee-a_love_before_time.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\counting_crows-a_long_december.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\cranberries-when_youre_gone.mid,'6/8',0 % 1,,
-D:\DATA\midi\wget\pop\test\dan_fogelberg-missing_you.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\deff_leppard-hysteria.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\deff_leppard-miss_you_in_a_heartbeat.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\demi_lovato-dont_forget.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\demi_lovato-this_is_me.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\demi_lovato-wouldnt_change_a_thing.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\depeche_mode-john_the_revelator.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\edward_maya-stereo_love.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\eiffel65_blue1.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\electric_light_orchestra-last_train_to_london.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\elvenking-the_silk_dilemma.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\elvenking-the_silk_dilemma.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\enya-at_hair_ar_neamh.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\enya-at_hair_ar_neamh.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\eric_clapton-tears_in_heaven.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\eric_prydz-call_on_me(short).mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\evanescence-lithium.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\fine_young_cannibals-she_drive_me_crazy.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\foo_fighters-best_of_you.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\foo_fighters-ill_stick_around.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\garbage-you_look_so_fine.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\grandels-youre_always_on_my_mind.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\hans_zimmer-now_we_are_free.mid,'4/4',0 % 1,,
+D:\DATA\midi\wget\pop\test\alan_jackson-meu_grito_amor.mid,'4/4',1 % 4,"There is a one beat meter segment at the start of the piece that should not have been there. Hence, this lost beat should be added to the rotation",ok
+D:\DATA\midi\wget\pop\test\bad_english-when_i_see_you_smile_with_lyrics.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\beatles-twist_and_shout.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,"The song contains both tempo as well as meter changes. There are some 2/4 meter changes, they are too small to be analysed, but all 4/4 sections are correct.",ok
+D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\black_eyed_peas-rock_that_body.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\celine_dion-cest_pour_vivre.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\christina_aguilera-genie_in_a_bottle.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\coco_lee-a_love_before_time.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\coco_lee-a_love_before_time.mid,'4/4',3 % 4,At the end of the piece there one (erroneous) 3/4 measure that creates a 3/4 rotation,ok
+D:\DATA\midi\wget\pop\test\counting_crows-a_long_december.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\cranberries-when_youre_gone.mid,'6/8',1 % 2,There is a 3/8 bar at the beginning of the piece that missaligns the next meter annotation,ok
+D:\DATA\midi\wget\pop\test\dan_fogelberg-missing_you.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\deff_leppard-hysteria.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\deff_leppard-miss_you_in_a_heartbeat.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\demi_lovato-dont_forget.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\demi_lovato-this_is_me.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\demi_lovato-wouldnt_change_a_thing.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\depeche_mode-john_the_revelator.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\edward_maya-stereo_love.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\eiffel65_blue1.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\electric_light_orchestra-last_train_to_london.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\elvenking-the_silk_dilemma.mid,'4/4',0 % 1,there is a 2/4 correctly adjusting the second 4/4 meter annotation,ok
+D:\DATA\midi\wget\pop\test\elvenking-the_silk_dilemma.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\enya-at_hair_ar_neamh.mid,'4/4',0 % 1,there is a 3/4 correctly adjusting the second 4/4 meter annotation,ok
+D:\DATA\midi\wget\pop\test\enya-at_hair_ar_neamh.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\eric_clapton-tears_in_heaven.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\eric_prydz-call_on_me(short).mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\evanescence-lithium.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\fine_young_cannibals-she_drive_me_crazy.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\foo_fighters-best_of_you.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\foo_fighters-ill_stick_around.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\garbage-you_look_so_fine.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\grandels-youre_always_on_my_mind.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\hans_zimmer-now_we_are_free.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\hermans_hermits-im_into_something_good.mid,'4/4',0 % 1,,
 D:\DATA\midi\wget\pop\test\information_society-pure_energy.mid,'4/4',0 % 1,,
 D:\DATA\midi\wget\pop\test\james_brown-please_please_please.mid,'3/8',0 % 1,,
