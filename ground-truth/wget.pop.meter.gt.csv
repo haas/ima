@@ -42,16 +42,16 @@ D:\DATA\midi\wget\pop\test\foo_fighters-ill_stick_around.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\garbage-you_look_so_fine.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\grandels-youre_always_on_my_mind.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\hans_zimmer-now_we_are_free.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\hermans_hermits-im_into_something_good.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\information_society-pure_energy.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\james_brown-please_please_please.mid,'3/8',0 % 1,,
-D:\DATA\midi\wget\pop\test\johnny_nash-hold_me_tight.mid,'2/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\johnny_nash-i can see clearly now.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\journey-dont_stop_believin.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\kc_and_the_sunshine_band-get_down_tonight.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\kenny_rogers-for_the_good_times.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\kenny_rogers-i_will_always_love_you.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\korn-xmas_mix.mid,'4/8',0 % 1,,
+D:\DATA\midi\wget\pop\test\hermans_hermits-im_into_something_good.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\information_society-pure_energy.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\james_brown-please_please_please.mid,'3/8',0 % 1,"3/8 is in the original recording, but 4/4 (or 12/8) could also be considered right",ok
+D:\DATA\midi\wget\pop\test\johnny_nash-hold_me_tight.mid,'2/4',0 % 1,"2/2 seems right, but it could also be a 4/4",ok
+D:\DATA\midi\wget\pop\test\johnny_nash-i can see clearly now.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\journey-dont_stop_believin.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\kc_and_the_sunshine_band-get_down_tonight.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\kenny_rogers-for_the_good_times.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\kenny_rogers-i_will_always_love_you.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\korn-xmas_mix.mid,'4/4',0 % 1,"A 4/8 is annotated, which should atleast be annotated as 2/4, but it is actually just a 4/4",ok
 D:\DATA\midi\wget\pop\test\lady_gaga-the_fame.mid,'4/4',0 % 1,,
 D:\DATA\midi\wget\pop\test\lanca_perfume.mid,'4/4',0 % 1,,
 D:\DATA\midi\wget\pop\test\lenny_kravitz-i_belong_to_you.mid,'4/4',0 % 1,,
