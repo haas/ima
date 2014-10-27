@@ -51,6 +51,7 @@ data PMatch = PMatch {  pmTimeSig :: TimeSig
                      ,  pmatch    :: NSWDist
                      ,  pmRot     :: Rot
                      ,  pmRPrior  :: RPrior
+                     ,  pmPDF     :: Double
                      ,  pmQBins   :: QBins
                      ,  pmFile    :: FilePath
                      } deriving (Eq, Generic)
@@ -58,9 +59,9 @@ data PMatch = PMatch {  pmTimeSig :: TimeSig
 instance NFData PMatch where rnf = genericRnf                     
     
 instance Show PMatch where
-  show (PMatch ts m r rp q fp) = 
-    printf (fp ++ '\t' : show ts ++ ": %1.4f\tR: %d2 \tRp: %f1.4")  
-            m (getNumForQBins q . rot $ r) (rprior rp)
+  show (PMatch ts m r rp mpdf q fp) = 
+    printf (fp ++ '\t' : show ts ++ ": %1.4f\t%1.4\tR: %d2 \tRp: %f1.4")  
+            m mpdf (getNumForQBins q . rot $ r) (rprior rp)
     
   showList l s = s ++ (intercalate "\n" . map show $ l)
   
@@ -153,6 +154,7 @@ printGtPMatch (GTMR ts r, m) =
                        , (show . rot . pmRot $ m) 
                        , show (r == pmRot m)
                        , printf "rp:%.2f" (rprior . pmRPrior $ m)
+                       , printf "m:%.2f" $ pmPDF $ m
                        , pmFile m
                        ]
 
@@ -180,9 +182,10 @@ matchNSWPStore rs s pdfs (NSWPStore q i fp) = map matchSeg i
         getRotProb :: NSWProf -> (Rot, RPrior) -> TimeSig -> IMAPDF -> PMatch
         getRotProb pf (r,rp) ts ip = 
           let d  = toDoubles $ toRNSWProfWithTS r ts s pf
-              p  = NSWDist $ log (pdfPrior ip) + log (pdf ip d) + log (rprior rp)
+              m  = log (pdf ip d)
+              p  = NSWDist $ log (pdfPrior ip) + m + log (rprior rp)
               -- p  = NSWDist $ log (pdf ip d) + log (rprior rp)
-          in PMatch ts p r rp q fp
+          in PMatch ts p r rp m q fp
 
 
 

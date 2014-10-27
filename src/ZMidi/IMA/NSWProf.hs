@@ -57,7 +57,8 @@ setGT :: [GTInfo] -> NSWPStore -> NSWPStore
 setGT g n = let fp = nswpsFile n
             in case find (\x -> gtFile x == fp) g of
                  Just x -> updateGT x n
-                 _ -> error ("setGT: NSWPStore for " ++ fp)
+                 _ -> error ("setGT: no NSWPStore for " ++ fp 
+                           ++ "(Check for capitals in the filename... D/d)" )
 
 
 updateGT :: GTInfo -> NSWPStore -> NSWPStore
