@@ -1,115 +1,115 @@
-File,Corrected,Rotation,Notes,Done
-D:\DATA\midi\wget\pop\test\2_pac-california_love.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\5ive-dont_wanna_let_you_go.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\adele-ill_be_waiting.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\adele-set_fire_to_the_rain.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\alan_jackson-meu_grito_amor.mid,'4/4',1 % 4,"There is a one beat meter segment at the start of the piece that should not have been there. Hence, this lost beat should be added to the rotation",ok
-D:\DATA\midi\wget\pop\test\bad_english-when_i_see_you_smile_with_lyrics.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\beatles-twist_and_shout.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,"The song contains both tempo as well as meter changes. There are some 2/4 meter changes, they are too small to be analysed, but all 4/4 sections are correct.",ok
-D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\black_eyed_peas-rock_that_body.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\celine_dion-cest_pour_vivre.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\christina_aguilera-genie_in_a_bottle.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\coco_lee-a_love_before_time.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\coco_lee-a_love_before_time.mid,'4/4',3 % 4,At the end of the piece there one (erroneous) 3/4 measure that creates a 3/4 rotation,ok
-D:\DATA\midi\wget\pop\test\counting_crows-a_long_december.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\cranberries-when_youre_gone.mid,'6/8',1 % 2,There is a 3/8 bar at the beginning of the piece that missaligns the next meter annotation,ok
-D:\DATA\midi\wget\pop\test\dan_fogelberg-missing_you.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\deff_leppard-hysteria.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\deff_leppard-miss_you_in_a_heartbeat.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\demi_lovato-dont_forget.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\demi_lovato-this_is_me.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\demi_lovato-wouldnt_change_a_thing.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\depeche_mode-john_the_revelator.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\edward_maya-stereo_love.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\eiffel65_blue1.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\electric_light_orchestra-last_train_to_london.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\elvenking-the_silk_dilemma.mid,'4/4',0 % 1,there is a 2/4 correctly adjusting the second 4/4 meter annotation,ok
-D:\DATA\midi\wget\pop\test\elvenking-the_silk_dilemma.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\enya-at_hair_ar_neamh.mid,'4/4',0 % 1,there is a 3/4 correctly adjusting the second 4/4 meter annotation,ok
-D:\DATA\midi\wget\pop\test\enya-at_hair_ar_neamh.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\eric_clapton-tears_in_heaven.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\eric_prydz-call_on_me(short).mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\evanescence-lithium.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\fine_young_cannibals-she_drive_me_crazy.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\foo_fighters-best_of_you.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\foo_fighters-ill_stick_around.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\garbage-you_look_so_fine.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\grandels-youre_always_on_my_mind.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\hans_zimmer-now_we_are_free.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\hermans_hermits-im_into_something_good.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\information_society-pure_energy.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\james_brown-please_please_please.mid,'3/8',0 % 1,"3/8 is in the original recording, but 4/4 (or 12/8) could also be considered right",ok
-D:\DATA\midi\wget\pop\test\johnny_nash-hold_me_tight.mid,'2/4',0 % 1,"2/2 seems right, but it could also be a 4/4",ok
-D:\DATA\midi\wget\pop\test\johnny_nash-i can see clearly now.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\journey-dont_stop_believin.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\kc_and_the_sunshine_band-get_down_tonight.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\kenny_rogers-for_the_good_times.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\kenny_rogers-i_will_always_love_you.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\korn-xmas_mix.mid,'4/4',0 % 1,"A 4/8 is annotated, which should atleast be annotated as 2/4, but it is actually just a 4/4",ok
-D:\DATA\midi\wget\pop\test\lady_gaga-the_fame.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\lanca_perfume.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\lenny_kravitz-i_belong_to_you.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\linkin_park-the_catalyst.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\lit-ziplock.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\lit-ziplock.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\little_river_band-lady.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\little_river_band-lady.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\little_river_band-lady.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\louis_armstrong-all_the_time_in_the_world.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\marilyn_manson-coma_white.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\martin_nievera-you_are_my_song.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\martin_nievera-you_are_my_song.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\martina_mcbride-concrete_angel.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\matchbox_20-back_2_good.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\matchbox_20-real_world.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\meat_loaf-i_would_do_anything_for_love.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\michael_jackson_ft_akon-hold_my_hand.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\muse-sunburn_v2.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\muse-sunburn_v2.mid,4/4',0 % 1,"This 4/4 is annotated as a 3/4 the lead piano is played in triads (in 4/4), but is annotated in 16th notes in the 3/4",ok
-D:\DATA\midi\wget\pop\test\nine_inch_nails-wish.mid,'4/4',0 % 1,It's pretty bad transcription of the original song…,ok
-D:\DATA\midi\wget\pop\test\oasis-whatever.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\orgy-blue_monday.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\pet_shop_boys-normally_i_dont_usually_do_this.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\primus-wynonas_big_brown_beaver.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\psy-gangnam_style_v4.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\pussycat_dolls-jai_ho.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\queen-delilah.mid,'4/4',1 % 8,"one eighth note upbeat is not annotated correctly. Also, musescore only displays the guitar track…",ok
-D:\DATA\midi\wget\pop\test\red_hot_chili_peppers-my_friends.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\reel_big_fish-beer.mid,4/4',0 % 1,"wrongly annotated as 12/4, it's just 4/4 played with swing/shuffle ",ok
-D:\DATA\midi\wget\pop\test\regine_velasquez-kung_maibabalik_ko_lang.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\regine_velasquez-kung_maibabalik_ko_lang.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\ricky_martin-l_a_copa_de_l_a_vida.mid,'4/4',0 % 1,there is a voice with only sixteenth notes,ok
-D:\DATA\midi\wget\pop\test\ricky_martin-l_a_copa_de_l_a_vida.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\sammy_hagar-i_cant_drive_55.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\spice_girls-goodbye.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\stacie_orrico_-_more_to_life.mid,'4/4',0 % 1,played with swing,ok
-D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,"There are various places where there are two additional beats, annotated here with 6/4 bars",ok
-D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\taylor_swift-love_story_v2.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\the_corrs-give_me_a_reason.mid,'4/4',0 % 1,there is a voice with only sixteenth notes,ok
-D:\DATA\midi\wget\pop\test\the_gogos-vacation.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\the_killers-everything_will_be_alright.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\the_killers-everything_will_be_alright.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\the_killers-somebody_told_me.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\the_newbeats-bread_and_butter.mid,'4/4',0 % 1,played with swing,ok
-D:\DATA\midi\wget\pop\test\therion_tomegatherion.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\therion_tomegatherion.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\timbaland-apologize.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\tina_arena-burn.mid,'4/4',3 % 4,there is a wrongly annotated upbeat ,ok
-D:\DATA\midi\wget\pop\test\tori_amos-pretty_good_year.mid,'3/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\tori_amos-pretty_good_year.mid,'3/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\van_morrison-into_the_mystic.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\vangelis-la_petite_fille_de_la_mer.mid,'3/4',0 % 1,,ok
+File,Corrected,Rotation,Notes
+D:\DATA\midi\wget\pop\test\2_pac-california_love.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\5ive-dont_wanna_let_you_go.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\adele-ill_be_waiting.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\adele-set_fire_to_the_rain.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\alan_jackson-meu_grito_amor.mid,'4/4',1 % 4,"There is a one beat meter segment at the start of the piece that should not have been there. Hence, this lost beat should be added to the rotation"
+D:\DATA\midi\wget\pop\test\bad_english-when_i_see_you_smile_with_lyrics.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\beatles-twist_and_shout.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,"The song contains both tempo as well as meter changes. There are some 2/4 meter changes, they are too small to be analysed, but all 4/4 sections are correct."
+D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\billy_joel-the_stranger.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\black_eyed_peas-rock_that_body.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\celine_dion-cest_pour_vivre.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\christina_aguilera-genie_in_a_bottle.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\coco_lee-a_love_before_time.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\coco_lee-a_love_before_time.mid,'4/4',3 % 4,At the end of the piece there one (erroneous) 3/4 measure that creates a 3/4 rotation
+D:\DATA\midi\wget\pop\test\counting_crows-a_long_december.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\cranberries-when_youre_gone.mid,'6/8',1 % 2,There is a 3/8 bar at the beginning of the piece that missaligns the next meter annotation
+D:\DATA\midi\wget\pop\test\dan_fogelberg-missing_you.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\deff_leppard-hysteria.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\deff_leppard-miss_you_in_a_heartbeat.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\demi_lovato-dont_forget.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\demi_lovato-this_is_me.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\demi_lovato-wouldnt_change_a_thing.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\depeche_mode-john_the_revelator.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\edward_maya-stereo_love.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\eiffel65_blue1.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\electric_light_orchestra-last_train_to_london.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\elvenking-the_silk_dilemma.mid,'4/4',0 % 1,there is a 2/4 correctly adjusting the second 4/4 meter annotation
+D:\DATA\midi\wget\pop\test\elvenking-the_silk_dilemma.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\enya-at_hair_ar_neamh.mid,'4/4',0 % 1,there is a 3/4 correctly adjusting the second 4/4 meter annotation
+D:\DATA\midi\wget\pop\test\enya-at_hair_ar_neamh.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\eric_clapton-tears_in_heaven.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\eric_prydz-call_on_me(short).mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\evanescence-lithium.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\fine_young_cannibals-she_drive_me_crazy.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\foo_fighters-best_of_you.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\foo_fighters-ill_stick_around.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\garbage-you_look_so_fine.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\grandels-youre_always_on_my_mind.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\hans_zimmer-now_we_are_free.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\hermans_hermits-im_into_something_good.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\information_society-pure_energy.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\james_brown-please_please_please.mid,'3/4',0 % 1,"3/8 is in the original recording, changed it to the more common 3/4, but 4/4 (or 12/8) could also be considered right"
+D:\DATA\midi\wget\pop\test\johnny_nash-hold_me_tight.mid,'2/4',0 % 1,"2/2 seems right, but it could also be a 4/4"
+D:\DATA\midi\wget\pop\test\johnny_nash-i can see clearly now.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\journey-dont_stop_believin.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\kc_and_the_sunshine_band-get_down_tonight.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\kenny_rogers-for_the_good_times.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\kenny_rogers-i_will_always_love_you.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\korn-xmas_mix.mid,'4/4',0 % 1,"A 4/8 is annotated, which should atleast be annotated as 2/4, but it is actually just a 4/4"
+D:\DATA\midi\wget\pop\test\lady_gaga-the_fame.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\lanca_perfume.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\lenny_kravitz-i_belong_to_you.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\linkin_park-the_catalyst.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\lit-ziplock.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\lit-ziplock.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\little_river_band-lady.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\little_river_band-lady.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\little_river_band-lady.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\louis_armstrong-all_the_time_in_the_world.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\marilyn_manson-coma_white.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\martin_nievera-you_are_my_song.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\martin_nievera-you_are_my_song.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\martina_mcbride-concrete_angel.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\matchbox_20-back_2_good.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\matchbox_20-real_world.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\meat_loaf-i_would_do_anything_for_love.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\michael_jackson_ft_akon-hold_my_hand.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\muse-sunburn_v2.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\muse-sunburn_v2.mid,'4/4',0 % 1,"This 4/4 is annotated as a 3/4 the lead piano is played in triads (in 4/4), but is annotated in 16th notes in the 3/4"
+D:\DATA\midi\wget\pop\test\nine_inch_nails-wish.mid,'4/4',0 % 1,It's pretty bad transcription of the original song...
+D:\DATA\midi\wget\pop\test\oasis-whatever.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\orgy-blue_monday.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\pet_shop_boys-normally_i_dont_usually_do_this.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\primus-wynonas_big_brown_beaver.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\psy-gangnam_style_v4.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\pussycat_dolls-jai_ho.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\queen-delilah.mid,'4/4',1 % 8,"one eighth note upbeat is not annotated correctly. Also, musescore only displays the guitar track"
+D:\DATA\midi\wget\pop\test\red_hot_chili_peppers-my_friends.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\reel_big_fish-beer.mid,'4/4',0 % 1,"wrongly annotated as 12/4, it's just 4/4 played with swing/shuffle "
+D:\DATA\midi\wget\pop\test\regine_velasquez-kung_maibabalik_ko_lang.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\regine_velasquez-kung_maibabalik_ko_lang.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\ricky_martin-l_a_copa_de_l_a_vida.mid,'4/4',0 % 1,there is a voice with only sixteenth notes
+D:\DATA\midi\wget\pop\test\ricky_martin-l_a_copa_de_l_a_vida.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\sammy_hagar-i_cant_drive_55.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\spice_girls-goodbye.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\stacie_orrico_-_more_to_life.mid,'4/4',0 % 1,played with swing
+D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,"There are various places where there are two additional beats, annotated here with 6/4 bars"
+D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\taylor_swift-love_story_v2.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\the_corrs-give_me_a_reason.mid,'4/4',0 % 1,there is a voice with only sixteenth notes
+D:\DATA\midi\wget\pop\test\the_gogos-vacation.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\the_killers-everything_will_be_alright.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\the_killers-everything_will_be_alright.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\the_killers-somebody_told_me.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\the_newbeats-bread_and_butter.mid,'4/4',0 % 1,played with swing
+D:\DATA\midi\wget\pop\test\therion_tomegatherion.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\therion_tomegatherion.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\timbaland-apologize.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\tina_arena-burn.mid,'4/4',3 % 4,there is a wrongly annotated upbeat 
+D:\DATA\midi\wget\pop\test\tori_amos-pretty_good_year.mid,'3/4',0 % 1,
+D:\DATA\midi\wget\pop\test\tori_amos-pretty_good_year.mid,'3/4',0 % 1,
+D:\DATA\midi\wget\pop\test\van_morrison-into_the_mystic.mid,'4/4',0 % 1,
+D:\DATA\midi\wget\pop\test\vangelis-la_petite_fille_de_la_mer.mid,'3/4',0 % 1,

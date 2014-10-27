@@ -88,13 +88,13 @@ newtype RPrior = RPrior { rprior :: Double }
 -- | for Parsing
 instance FromField Rot where
   parseField r = let pInt :: ByteString -> (Int, ByteString)
-                     pInt = maybe (error "FromField Rot: Invalid rotation") id . readInt 
+                     pInt = maybe (error ("FromField Rot: Invalid rotation: " ++ show r)) id . readInt 
                      (num, x) = pInt r
                  in case num of 
                       -- a zero means no rotation
                       0 -> pure $ Rot (0 % 1)
-                      -- parse (<Int>)<somthing><Int>
-                      _ -> pure $ Rot (num % (fst . pInt $ BC.drop 1 x))
+                      -- parse (<Int>)<somthing of 3 chars><Int>
+                      _ -> pure $ Rot (num % (fst . pInt $ BC.drop 3 x))
 
 
 -- | Rotates a BarRat clockwise
