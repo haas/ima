@@ -84,7 +84,7 @@ D:\DATA\midi\wget\pop\test\red_hot_chili_peppers-my_friends.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\reel_big_fish-beer.mid,4/4',0 % 1,"wrongly annotated as 12/4, it's just 4/4 played with swing/shuffle ",ok
 D:\DATA\midi\wget\pop\test\regine_velasquez-kung_maibabalik_ko_lang.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\regine_velasquez-kung_maibabalik_ko_lang.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\ricky_martin-l_a_copa_de_l_a_vida.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\ricky_martin-l_a_copa_de_l_a_vida.mid,'4/4',0 % 1,there is a voice with only sixteenth notes,ok
 D:\DATA\midi\wget\pop\test\ricky_martin-l_a_copa_de_l_a_vida.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\sammy_hagar-i_cant_drive_55.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,,ok
@@ -92,24 +92,24 @@ D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\spice_girls-goodbye.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\stacie_orrico_-_more_to_life.mid,'4/4',0 % 1,played with swing,ok
-D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\taylor_swift-love_story_v2.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\the_corrs-give_me_a_reason.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\the_gogos-vacation.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\the_killers-everything_will_be_alright.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\the_killers-everything_will_be_alright.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\the_killers-somebody_told_me.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\the_newbeats-bread_and_butter.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\therion_tomegatherion.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\therion_tomegatherion.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\timbaland-apologize.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\tina_arena-burn.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\tori_amos-pretty_good_year.mid,'3/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\tori_amos-pretty_good_year.mid,'3/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\van_morrison-into_the_mystic.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\vangelis-la_petite_fille_de_la_mer.mid,'3/4',0 % 1,,
+D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,"There are various places where there are two additional beats, annotated here with 6/4 bars",ok
+D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\taylor_swift-love_story_v2.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\the_corrs-give_me_a_reason.mid,'4/4',0 % 1,there is a voice with only sixteenth notes,ok
+D:\DATA\midi\wget\pop\test\the_gogos-vacation.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\the_killers-everything_will_be_alright.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\the_killers-everything_will_be_alright.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\the_killers-somebody_told_me.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\the_newbeats-bread_and_butter.mid,'4/4',0 % 1,played with swing,ok
+D:\DATA\midi\wget\pop\test\therion_tomegatherion.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\therion_tomegatherion.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\timbaland-apologize.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\tina_arena-burn.mid,'4/4',3 % 4,there is a wrongly annotated upbeat ,ok
+D:\DATA\midi\wget\pop\test\tori_amos-pretty_good_year.mid,'3/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\tori_amos-pretty_good_year.mid,'3/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\van_morrison-into_the_mystic.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\vangelis-la_petite_fille_de_la_mer.mid,'3/4',0 % 1,,ok
