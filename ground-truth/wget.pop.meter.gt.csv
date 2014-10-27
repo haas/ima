@@ -66,32 +66,32 @@ D:\DATA\midi\wget\pop\test\marilyn_manson-coma_white.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\martin_nievera-you_are_my_song.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\martin_nievera-you_are_my_song.mid,'4/4',0 % 1,,ok
 D:\DATA\midi\wget\pop\test\martina_mcbride-concrete_angel.mid,'4/4',0 % 1,,ok
-D:\DATA\midi\wget\pop\test\matchbox_20-back_2_good.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\matchbox_20-real_world.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\meat_loaf-i_would_do_anything_for_love.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\michael_jackson_ft_akon-hold_my_hand.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\muse-sunburn_v2.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\muse-sunburn_v2.mid,'3/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\nine_inch_nails-wish.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\oasis-whatever.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\orgy-blue_monday.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\pet_shop_boys-normally_i_dont_usually_do_this.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\primus-wynonas_big_brown_beaver.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\psy-gangnam_style_v4.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\pussycat_dolls-jai_ho.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\queen-delilah.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\red_hot_chili_peppers-my_friends.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\reel_big_fish-beer.mid,'12/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\regine_velasquez-kung_maibabalik_ko_lang.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\regine_velasquez-kung_maibabalik_ko_lang.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\ricky_martin-l_a_copa_de_l_a_vida.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\ricky_martin-l_a_copa_de_l_a_vida.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\sammy_hagar-i_cant_drive_55.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\spice_girls-goodbye.mid,'4/4',0 % 1,,
-D:\DATA\midi\wget\pop\test\stacie_orrico_-_more_to_life.mid,'4/4',0 % 1,,
+D:\DATA\midi\wget\pop\test\matchbox_20-back_2_good.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\matchbox_20-real_world.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\meat_loaf-i_would_do_anything_for_love.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\michael_jackson_ft_akon-hold_my_hand.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\muse-sunburn_v2.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\muse-sunburn_v2.mid,4/4',0 % 1,"This 4/4 is annotated as a 3/4 the lead piano is played in triads (in 4/4), but is annotated in 16th notes in the 3/4",ok
+D:\DATA\midi\wget\pop\test\nine_inch_nails-wish.mid,'4/4',0 % 1,It's pretty bad transcription of the original song…,ok
+D:\DATA\midi\wget\pop\test\oasis-whatever.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\orgy-blue_monday.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\pet_shop_boys-normally_i_dont_usually_do_this.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\primus-wynonas_big_brown_beaver.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\psy-gangnam_style_v4.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\pussycat_dolls-jai_ho.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\queen-delilah.mid,'4/4',1 % 8,"one eighth note upbeat is not annotated correctly. Also, musescore only displays the guitar track…",ok
+D:\DATA\midi\wget\pop\test\red_hot_chili_peppers-my_friends.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\reel_big_fish-beer.mid,4/4',0 % 1,"wrongly annotated as 12/4, it's just 4/4 played with swing/shuffle ",ok
+D:\DATA\midi\wget\pop\test\regine_velasquez-kung_maibabalik_ko_lang.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\regine_velasquez-kung_maibabalik_ko_lang.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\ricky_martin-l_a_copa_de_l_a_vida.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\ricky_martin-l_a_copa_de_l_a_vida.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\sammy_hagar-i_cant_drive_55.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\scorpions-pictured_life.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\spice_girls-goodbye.mid,'4/4',0 % 1,,ok
+D:\DATA\midi\wget\pop\test\stacie_orrico_-_more_to_life.mid,'4/4',0 % 1,played with swing,ok
 D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,
 D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,
 D:\DATA\midi\wget\pop\test\steely_dan-hey_nineteen.mid,'4/4',0 % 1,,
