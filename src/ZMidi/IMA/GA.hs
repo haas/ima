@@ -9,18 +9,18 @@ module ZMidi.IMA.GA ( Entity (..)
 import ZMidi.Score.Datatypes    ( TimeSig (..) )
 import ZMidi.Score.Quantise     ( QBins (..) )
 import ZMidi.IMA.SelectProfBins ( QBinSelection )
-import ZMidi.IMA.Rotations      ( Rot (..), RPrior (..), Rotations
+import ZMidi.IMA.Rotations      ( Rot (..), RPrior (..), Rotations, timeSigRots
                                 , normPriors, showRotations, stdRotations )
 import ZMidi.IMA.RNSWMatch      ( avgResult, evalMeter, meterFail )
 import ZMidi.IO.IMA             ( readMatchPutLn, Print (..), writeJSON )
 import Data.List                ( zipWith4 )
 import Data.Maybe               ( catMaybes )
-import Data.Ratio               ( (%)) 
 import Data.Map.Strict          ( Map, elems, fromList, keys, mapAccum)
 import GA                       ( Entity(..), GAConfig (..), evolveVerbose )
 import System.Random            ( Random (..), mkStdGen, getStdGen )
 import ZMidi.IO.Common          ( mapDir )
 import ReadPDF                  ( IMAPDF )
+import Control.Arrow            ( second )
 
 --------------------------------------------------------------------------------
 -- GA configuration
@@ -59,7 +59,7 @@ runGA qb sel pdfs out dir =
 --------------------------------------------------------------------------------
 
 instance Entity Rotations Double (QBinSelection, [IMAPDF], FilePath) QBins IO where
-  genRandom pool seed = return . normPriors $ stdRotations pool (randomPrior seed) 
+  genRandom _pool seed = return . normPriors $ stdRotations (randBinPrior seed) 
 
   crossover _pool par seed a b = return . Just $ mixRotations seed par a b
 
@@ -82,11 +82,19 @@ instance Entity Rotations Double (QBinSelection, [IMAPDF], FilePath) QBins IO wh
 -- GA helper functions
 --------------------------------------------------------------------------------
         
+{-        
 randomPrior :: Int -> QBins -> TimeSig -> [(Rot, RPrior)]
 randomPrior s (QBins q) t = reverse $ zipWith f [0, 3 .. ((tsNum t * q) - 3)] r
   -- Hacky, but let's make sure we have different numbers for every timesig
   where r = map toOneZero $ randoms (mkStdGen (s + tsNum t + tsDen t))
         f x p = (Rot (x % q), RPrior p)    
+-}
+
+randBinPrior :: Int -> TimeSig -> [(Rot, RPrior)]
+randBinPrior s ts = zipWith f (timeSigRots ts) r
+  -- Hacky, but let's make sure we have different numbers for every timesig
+  where r = map toOneZero $ randoms (mkStdGen (s + tsNum ts + tsDen ts))
+        f x p = second (const p) x
 
 -- | Randomly mixes two lists. The first argument is the seed, the second
 -- argument is the (approximate) percentage of values from the second list

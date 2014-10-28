@@ -26,7 +26,7 @@ import ZMidi.IMA.NSWProf           ( NSWPStore (..), NSWProf, setGT, showGTMRPro
 import ZMidi.IMA.GTInfo            ( GTInfo (..), GTMR (..) )
 import ZMidi.IMA.SelectProfBins    ( QBinSelection, sumNSWProf, filterBin )
 import ZMidi.IMA.Rotations         ( Rot (..),  Rotations, RPrior (..)
-                                   , stdRotations, threePerNum )
+                                   , stdRotations, timeSigRots )
 import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
                                    , matchNSWPStore, pickMaxRotation
                                    , avgResult, evalMeter, printGtPMatch )
@@ -130,8 +130,8 @@ trainRotPrior :: QBinSelection -> [IMAPDF] -> FilePath
               -> Map TimeSig (Map Rot RPrior) 
               -> IO (Map TimeSig (Map Rot RPrior))  
 trainRotPrior s ps fp m = 
-  do let r   = stdRotations (QBins 12) threePerNum -- This should be happening outside this function
-                                                   -- now it is calculated repeatedly
+  do let r   = stdRotations timeSigRots -- This should be happening outside this function
+                                        -- now it is calculated repeatedly
          f x = pickMaxRotation (matchNSWPStore r s ps x) m
      ima <- readNSWPStoreGeneric fp :: IO (Either String NSWPStore)
      either (\x -> warning fp x >> return m) return (ima >>= f)

@@ -6,14 +6,13 @@ module ZMidi.IMA.Rotations ( -- * Rotations
                            , Rotations
                            , getRot
                            , stdRotations
-                           , threePerNum
+                           , timeSigRots
                            , normPriors
                            , rotate
                            , showRotations
                            ) where
 
 import ZMidi.Score.Datatypes         -- ( TimeSig (..) , Beat(..) , BeatRat (..) )
-import ZMidi.Score.Quantise           ( QBins (..), getNumForQBins )
 import ZMidi.IMA.Internal             ( lookupErr )
 import ZMidi.IMA.Constants            ( acceptedTimeSigs )
 import Data.List                      ( intercalate )
@@ -36,15 +35,35 @@ import System.Random                  ( Random (..) )
 --------------------------------------------------------------------------------
 
 -- | Returns a list of four 'Rot'ations per time signature numerator:
-stdRotations :: QBins -> (QBins -> TimeSig -> [(Rot, RPrior)]) -> Rotations
-stdRotations q f = normPriors $ foldr g empty acceptedTimeSigs
-  where g ts m = insert ts (f q ts) m
+-- stdRotations :: QBins -> (QBins -> TimeSig -> [(Rot, RPrior)]) -> Rotations
+stdRotations :: (TimeSig -> [(Rot, RPrior)]) -> Rotations
+stdRotations f = normPriors $ foldr g empty acceptedTimeSigs
+  where g ts m = insert ts (f ts) m
 
 -- Considering twelve bins we rotate at bins 0, 3, 6, etc.
-threePerNum :: QBins -> TimeSig -> [(Rot, RPrior)]
-threePerNum (QBins q) ts = reverse $ map f [0, 3 .. (nrB - 3)]
-  where f x = (Rot (x % nrB), RPrior 1.0 )
-        nrB = tsNum ts * q
+-- threePerNum :: QBins -> TimeSig -> [(Rot, RPrior)]
+-- threePerNum (QBins q) ts = reverse $ map f [0, 3 .. (nrB - 3)]
+  -- where f x = (Rot (x % nrB), RPrior 1.0 )
+        -- nrB = tsNum ts * q
+
+-- dupleRots :: QBins -> TimeSig -> [(Rot, RPrior)]
+-- dupleRots (QBins q) ts = reverse $ map toRotPr 8 
+
+timeSigRots :: TimeSig -> [(Rot, RPrior)]
+timeSigRots ts = case ts of 
+                   (TimeSig 4 4 _ _) -> genRots 8
+                   (TimeSig 2 4 _ _) -> genRots 8
+                   (TimeSig 3 4 _ _) -> genRots 6
+                   (TimeSig 6 8 _ _) -> genRots 6
+                   (TimeSig 12 8 _ _) -> genRots 12
+                   _ -> error ("toRots: unsupporte timesignature" ++ show ts) 
+
+genRots :: Int -> [(Rot, RPrior)]
+genRots d = reverse . map (toRotPr d) $ [0 .. pred d] where
+        
+  toRotPr :: Int -> Int -> (Rot, RPrior)
+  toRotPr d n = (Rot (n % d), RPrior 1.0)
+
 
 -- | normalises the 'Rotations' such that /all/ priors to sum to 1.0
 normPriors :: Rotations -> Rotations
