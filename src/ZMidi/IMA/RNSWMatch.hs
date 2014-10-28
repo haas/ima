@@ -13,12 +13,14 @@ module ZMidi.IMA.RNSWMatch( PMatch (..)
                           , pickMeters
                           , dontPickMeters
                           , pickMaxRotation
+                          , toRotations
+                          , RotMaps
                           , printGtPMatch
                           ) where
                        
 import ZMidi.Score 
 import ZMidi.IMA.SelectProfBins ( QBinSelection )
-import ZMidi.IMA.Rotations      ( Rot (..),  Rotations, getRot, RPrior (..) )
+import ZMidi.IMA.Rotations      
 import ZMidi.IMA.GTInfo         -- ( GTMR (..) )
 import ZMidi.IMA.NSWProf        ( NSWProf, NSWPStore (..), getProf )
 import ZMidi.IMA.RNSWProf       ( toDoubles, toRNSWProfWithTS )
@@ -27,7 +29,7 @@ import ReadPDF                  ( IMAPDF(..) )
 import Data.List                ( intercalate, maximumBy )
 import Data.Function            ( on )
 import Data.Foldable            ( foldrM )
-import Data.Map.Strict          ( Map, insertWith, adjust )
+import Data.Map.Strict          ( Map, insertWith, toList )
 
 import Text.Printf              ( printf, PrintfArg )
 
@@ -117,10 +119,13 @@ dontPickMeters :: [(GTMR, [PMatch])] -> [(GTMR, PMatch)]
 dontPickMeters = concatMap f 
   where f (t, ms) = map (\x -> (t, x)) ms
 
+type RotMaps = (Map Rot RPrior, Map Rot RPrior)
+  
 -- | Given a list of matched results, we look rotation that yielded the best
 -- result using the time signature annotated in the data.
-pickMaxRotation :: [(GTMR, [PMatch])] -> Map TimeSig (Map Rot RPrior) 
-                -> Either String (Map TimeSig (Map Rot RPrior))
+-- pickMaxRotation :: [(GTMR, [PMatch])] -> Map TimeSig (Map Rot RPrior) 
+                -- -> Either String (Map TimeSig (Map Rot RPrior))
+pickMaxRotation :: [(GTMR, [PMatch])] -> RotMaps -> Either String RotMaps
 pickMaxRotation d m = mapM (fmap pick . filtr) d >>= foldrM toRot m 
 
   where -- picks the maximum rotation (like pickMeters)
@@ -133,11 +138,20 @@ pickMaxRotation d m = mapM (fmap pick . filtr) d >>= foldrM toRot m
           [] -> Left  ("TimeSignature not supported " ++ show t)
           x  -> Right (t,x)
 
-        -- Store the rotation in a Map
-        toRot :: (TimeSig, Rot) -> Map TimeSig (Map Rot RPrior) 
-              -> Either String (Map TimeSig (Map Rot RPrior))
-        toRot (ts,r) x = return $ adjust (insertWith (+) r (RPrior 1)) ts x 
+        -- Store the rotation in a Map 
+        -- toRot :: (TimeSig, Rot) -> Map TimeSig (Map Rot RPrior) 
+              -- -> Either String (Map TimeSig (Map Rot RPrior))
+        -- toRot (ts,r) x = return $ adjust (insertWith (+) r (RPrior 1)) ts x 
+        
+        toRot :: (TimeSig, Rot) -> RotMaps -> Either String RotMaps
+        toRot (ts,r) (d,t) = case toMeterKind ts of
+          Duple  -> return (insertWith (+) r (RPrior 1) d, t)
+          Triple -> return (d, insertWith (+) r (RPrior 1) t)
+        
 
+toRotations :: RotMaps -> Rotations
+toRotations (d,t) = normPriors $ Rotations (toList d) (toList t)
+                    
   
 printGtPMatch :: (GTMR, PMatch) -> String
 printGtPMatch (GTMR ts r, m) = 

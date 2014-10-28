@@ -5,6 +5,8 @@ module ZMidi.IMA.Rotations ( -- * Rotations
                              Rot (..)
                            , RPrior (..)
                            , Rotations (..)
+                           , MeterKind (..)
+                           , toMeterKind
                            , getRot
                            , stdRotations
                            -- , timeSigRots
@@ -40,14 +42,21 @@ data Rotations = Rotations { duple  :: [(Rot, RPrior)]
 instance ToJSON   Rotations
 instance FromJSON Rotations
                    
+data MeterKind = Duple | Triple deriving (Eq, Show)
+                   
 getRot :: Rotations -> TimeSig -> [(Rot,RPrior)]
-getRot r ts = case ts of 
-               (TimeSig 4 4 _ _)  -> duple  r
-               (TimeSig 2 4 _ _)  -> duple  r
-               (TimeSig 3 4 _ _)  -> triple r
-               (TimeSig 6 8 _ _)  -> triple r
-               (TimeSig 12 8 _ _) -> duple  r
-               _ -> error ("getRot: unsupported time signature" ++ show ts) 
+getRot r ts = case toMeterKind ts of
+                Duple  -> duple  r
+                Triple -> triple r
+
+toMeterKind :: TimeSig -> MeterKind
+toMeterKind ts = case ts of 
+                   (TimeSig 4 4 _ _)  -> Duple
+                   (TimeSig 2 4 _ _)  -> Duple
+                   (TimeSig 3 4 _ _)  -> Triple
+                   (TimeSig 6 8 _ _)  -> Triple
+                   (TimeSig 12 8 _ _) -> Duple
+                   _ -> error ("getMeterKind: unsupported time signature" ++ show ts) 
                    
 -- | Returns a list of four 'Rot'ations per time signature numerator:
 -- stdRotations :: QBins -> (QBins -> TimeSig -> [(Rot, RPrior)]) -> Rotations

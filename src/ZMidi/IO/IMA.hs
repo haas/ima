@@ -30,7 +30,7 @@ import ZMidi.IMA.SelectProfBins    ( QBinSelection, sumNSWProf, filterBin )
 import ZMidi.IMA.Rotations         ( Rot (..),  Rotations, RPrior (..)
                                    , stdRotations )
 import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
-                                   , matchNSWPStore, pickMaxRotation
+                                   , matchNSWPStore, pickMaxRotation, RotMaps
                                    , avgResult, evalMeter, printGtPMatch )
 import ZMidi.IMA.TimeSigSeg        ( TimedSeg (..) )
 
@@ -135,9 +135,7 @@ printMatchLine m = do putStrLn . intercalate "\n" . map printGtPMatch $ m
 printMatchAgr ::  [(GTMR, PMatch)] -> IO ()
 printMatchAgr = print . avgResult . evalMeter
 
-trainRotPrior :: QBinSelection -> [IMAPDF] -> FilePath 
-              -> Map TimeSig (Map Rot RPrior) 
-              -> IO (Map TimeSig (Map Rot RPrior))  
+trainRotPrior :: QBinSelection -> [IMAPDF] -> FilePath -> RotMaps -> IO RotMaps  
 trainRotPrior s ps fp m = 
   do let r   = stdRotations -- This should be happening outside this function
                             -- now it is calculated repeatedly
