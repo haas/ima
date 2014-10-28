@@ -6,16 +6,13 @@ module ZMidi.IMA.GA ( Entity (..)
                     , runGA
                     ) where
 
-import ZMidi.Score.Datatypes    ( TimeSig (..) )
 import ZMidi.Score.Quantise     ( QBins (..) )
 import ZMidi.IMA.SelectProfBins ( QBinSelection )
-import ZMidi.IMA.Rotations      ( Rot (..), RPrior (..), Rotations, timeSigRots
+import ZMidi.IMA.Rotations      ( Rot (..), RPrior (..), Rotations (..)
                                 , normPriors, showRotations, stdRotations )
 import ZMidi.IMA.RNSWMatch      ( avgResult, evalMeter, meterFail )
-import ZMidi.IO.IMA             ( readMatchPutLn, Print (..), writeJSON )
-import Data.List                ( zipWith4 )
+import ZMidi.IO.IMA             ( readMatchPutLn, Print (..), writeRots)
 import Data.Maybe               ( catMaybes )
-import Data.Map.Strict          ( Map, elems, fromList, keys, mapAccum)
 import GA                       ( Entity(..), GAConfig (..), evolveVerbose )
 import System.Random            ( Random (..), mkStdGen, getStdGen )
 import ZMidi.IO.Common          ( mapDir )
@@ -49,7 +46,7 @@ runGA qb sel pdfs out dir =
      es <- evolveVerbose g cfg qb (sel,pdfs, dir)
      let (s,r) = head es :: (Maybe Double, Rotations)
      
-     writeJSON out r
+     writeRots out r
      
      putStrLn $ "best entity (GA): \n" ++ (showRotations r)
      putStrLn $ "score: " ++ show s
@@ -59,7 +56,7 @@ runGA qb sel pdfs out dir =
 --------------------------------------------------------------------------------
 
 instance Entity Rotations Double (QBinSelection, [IMAPDF], FilePath) QBins IO where
-  genRandom _pool seed = return . normPriors $ stdRotations (randBinPrior seed) 
+  genRandom _pool seed = return . normPriors . randBinPrior seed $ stdRotations 
 
   crossover _pool par seed a b = return . Just $ mixRotations seed par a b
 
@@ -81,19 +78,13 @@ instance Entity Rotations Double (QBinSelection, [IMAPDF], FilePath) QBins IO wh
 --------------------------------------------------------------------------------
 -- GA helper functions
 --------------------------------------------------------------------------------
-        
-{-        
-randomPrior :: Int -> QBins -> TimeSig -> [(Rot, RPrior)]
-randomPrior s (QBins q) t = reverse $ zipWith f [0, 3 .. ((tsNum t * q) - 3)] r
-  -- Hacky, but let's make sure we have different numbers for every timesig
-  where r = map toOneZero $ randoms (mkStdGen (s + tsNum t + tsDen t))
-        f x p = (Rot (x % q), RPrior p)    
--}
 
-randBinPrior :: Int -> TimeSig -> [(Rot, RPrior)]
-randBinPrior s ts = zipWith f (timeSigRots ts) r
-  -- Hacky, but let's make sure we have different numbers for every timesig
-  where r = map toOneZero $ randoms (mkStdGen (s + tsNum ts + tsDen ts))
+randBinPrior :: Int -> Rotations -> Rotations
+randBinPrior s (Rotations d t) = Rotations (zipWith f d          b) 
+                                           -- this should be safe because d is
+                                           -- generally smaller than 10
+                                           (zipWith f t (drop 21 b)) 
+  where b = map toOneZero . randoms . mkStdGen $ s
         f x p = second (const p) x
 
 -- | Randomly mixes two lists. The first argument is the seed, the second
@@ -105,24 +96,21 @@ mixList seed p a b = zipWith3 select (randBool seed p) a b
                         | otherwise = y
   
 mixRotations :: Int -> Float -> Rotations -> Rotations -> Rotations
--- converting back to lists and then back to maps, not a very nice solutions
--- N.B. it's a pattern that might be useful at other places to...
-mixRotations seed p a b = normPriors . fromList 
-                        $ zipWith4 mix (randoms $ mkStdGen seed) 
-                                       (keys a) (elems a) (elems b) 
+mixRotations seed p (Rotations da ta) (Rotations db tb) = 
+  normPriors $ Rotations (mixList seed p da db) (mixList seed p ta tb)
+   
 
-  where mix :: Int -> TimeSig -> [(Rot,RPrior)] -> [(Rot,RPrior)] 
-            -> (TimeSig, [(Rot,RPrior)])
-        mix s ts x y = (ts, mixList s p x y)
-        
 replaceRotations :: Int -> Float -> Rotations -> Rotations
-replaceRotations seed p = normPriors . mapWithRand seed replace
+replaceRotations seed p (Rotations d t) = 
+  normPriors $ Rotations (replace s1 s2 d) (replace s3 s4 t)
 
-  where replace :: Int -> [(Rot, RPrior)] -> [(Rot, RPrior)]
-        replace s r = let (rs, ps) = unzip r
-                          x        = map toOneZero . randoms . mkStdGen . succ $ s
-                          -- x        = map RPrior . randomRs (0,1) . mkStdGen . succ $ s
-                      in zip rs (mixList s p ps x)
+    where -- create new random seeds 
+          (s1:s2:s3:s4:_) = randoms . mkStdGen $ seed
+          f = map toOneZero . randoms . mkStdGen -- new random priors
+        
+          replace :: Int -> Int -> [(Rot, RPrior)] -> [(Rot, RPrior)]
+          replace sa sb r = let (rs, ps) = unzip r
+                            in zip rs (mixList sa p ps (f sb))
 
 toOneZero :: Fractional a => Bool -> a
 toOneZero True  = 1.0
@@ -138,8 +126,8 @@ randBool seed p = map toBool . randoms . mkStdGen $ seed
         toBool :: Int -> Bool 
         toBool s = s `mod` k == 0
     
-mapWithRand :: Int -> (Int -> a -> b) -> Map k a -> Map k b
-mapWithRand seed f = snd . mapAccum apply (mkStdGen seed)
+-- mapWithRand :: Int -> (Int -> a -> b) -> Map k a -> Map k b
+-- mapWithRand seed f = snd . mapAccum apply (mkStdGen seed)
 
-  where -- apply :: RandomGen g => g -> a -> (g, b)
-        apply g x = let (r, g') = random g in (g', f r x)
+  -- where -- apply :: RandomGen g => g -> a -> (g, b)
+        -- apply g x = let (r, g') = random g in (g', f r x)

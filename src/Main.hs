@@ -9,7 +9,7 @@ import ZMidi.Score.Quantise           ( QBins (..) )
 import ZMidi.IO.Common                ( mapDir_, mapDir, foldrDir, readQMidiScore )
 import ZMidi.IO.IMA                   
 import ZMidi.IMA.SelectProfBins       ( selectQBins )
-import ZMidi.IMA.Rotations            ( normPriors, Rot, RPrior )
+import ZMidi.IMA.Rotations            ( normPriors, Rot, RPrior, Rotations )
 import ZMidi.IMA.Internal             ( initMapTSMap )
 import ZMidi.IMA.GTInfo               ( GTInfo, maybeReadGT )
 import ReadPDF                        ( readPDFs )
@@ -122,7 +122,7 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
                        _                  -> usageError arg "Invalid filepaths" 
               
               r' = getOptReq arg RotationPath "no rotation file found" 
-                     readJSON :: IO (Map TimeSig [(Rot, RPrior)])
+                     readRots :: IO Rotations
               p' = getOptReq arg FitFilepath "no GMM fit file found" readPDFs
               s' = getOptReq arg SelProfFilepath "no IMA Profile bin selection file found" 
                      readJSON :: IO (Map TimeSig [BarRat])
@@ -159,9 +159,9 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
                                    >>= writeJSON out . selectQBins 8
             (SelBin,Left  _) -> usageError arg "We need a directory to select the heaviest bins"
 
-            (TrainRot,Right d) -> do p <- p' ; s <- s' 
-                                     r <- foldrDir (trainRotPrior s p) initMapTSMap d 
-                                     writeJSON out . normPriors . M.map toList $ r
+            -- (TrainRot,Right d) -> do p <- p' ; s <- s' 
+                                     -- r <- foldrDir (trainRotPrior s p) initMapTSMap d 
+                                     -- writeJSON out . normPriors . M.map toList $ r
             (TrainRot,Left  _) -> usageError arg "We need a directory to train the rotation priors"
             
           stopGlobalPool -- required for using parallel-IO

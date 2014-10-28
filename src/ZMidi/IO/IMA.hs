@@ -16,6 +16,8 @@ module ZMidi.IO.IMA ( readNSWPStoreGeneric
                     -- * JSON import and export
                     , writeJSON
                     , readJSON
+                    , writeRots
+                    , readRots
                     ) where
 
 import ZMidi.Score
@@ -26,7 +28,7 @@ import ZMidi.IMA.NSWProf           ( NSWPStore (..), NSWProf, setGT, showGTMRPro
 import ZMidi.IMA.GTInfo            ( GTInfo (..), GTMR (..) )
 import ZMidi.IMA.SelectProfBins    ( QBinSelection, sumNSWProf, filterBin )
 import ZMidi.IMA.Rotations         ( Rot (..),  Rotations, RPrior (..)
-                                   , stdRotations, timeSigRots )
+                                   , stdRotations )
 import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
                                    , matchNSWPStore, pickMaxRotation
                                    , avgResult, evalMeter, printGtPMatch )
@@ -96,6 +98,13 @@ readJSON fp = do mr <- BL.readFile fp >>= return . decode
                                  return . fromList $ r 
                    Nothing -> error "readRotations: cannot parse rotations JSON"  
 
+writeRots :: FilePath -> Rotations -> IO()
+writeRots fp = BL.writeFile fp . encode 
+
+readRots :: FilePath -> IO Rotations
+readRots fp = BL.readFile fp >>=
+         maybe (error ("readRots: cannot decode file: " ++ fp)) return . decode
+
 
 --------------------------------------------------------------------------------
 -- Matching
@@ -130,8 +139,8 @@ trainRotPrior :: QBinSelection -> [IMAPDF] -> FilePath
               -> Map TimeSig (Map Rot RPrior) 
               -> IO (Map TimeSig (Map Rot RPrior))  
 trainRotPrior s ps fp m = 
-  do let r   = stdRotations timeSigRots -- This should be happening outside this function
-                                        -- now it is calculated repeatedly
+  do let r   = stdRotations -- This should be happening outside this function
+                            -- now it is calculated repeatedly
          f x = pickMaxRotation (matchNSWPStore r s ps x) m
      ima <- readNSWPStoreGeneric fp :: IO (Either String NSWPStore)
      either (\x -> warning fp x >> return m) return (ima >>= f)
