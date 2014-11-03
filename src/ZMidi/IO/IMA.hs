@@ -34,7 +34,7 @@ import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
 import ZMidi.IMA.TimeSigSeg        ( TimedSeg (..) )
 
 import ReadPDF                     ( IMAPDF )
-import ZMidi.IMA.RNSWProf          ( toCSV, genHeader )
+import ZMidi.IMA.RNSWProf          ( toCSV, genHeader, toRNSWProfWithTS, toDoubles )
 
 import Data.Map.Strict             ( Map, fromList, toList, foldrWithKey )
 -- import qualified Data.Map.Strict as M ( map )
@@ -207,6 +207,7 @@ analyseProfile mGT s n =
         
           where select :: TimeSig -> NSWProf -> [String] -> [String]
                 select t p y = ("TimeSig:" ++ show t) 
-                             : (show $ filterBin r s t p) : y
-                                
+                             : (show $ filterBin r s t p) 
+                             : (show . toDoubles . toRNSWProfWithTS r t s $ p)
+                             : "" : y   
        
