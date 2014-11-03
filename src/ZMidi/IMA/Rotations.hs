@@ -101,6 +101,9 @@ instance FromField Rot where
                      (num, x) = pInt r
                  in case num of 
                       -- a zero means no rotation
+                      
+                      -- TODO this can go, we only use "X % Y"
+                      
                       0 -> pure $ Rot (0 % 1)
                       -- parse (<Int>)<somthing of 3 chars><Int>
                       _ -> pure $ Rot (num % (fst . pInt $ BC.drop 3 x))

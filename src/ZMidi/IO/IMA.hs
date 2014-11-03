@@ -27,8 +27,7 @@ import ZMidi.IMA.Analyse
 import ZMidi.IMA.NSWProf           ( NSWPStore (..), NSWProf, setGT, showGTMRProf )
 import ZMidi.IMA.GTInfo            ( GTInfo (..), GTMR (..) )
 import ZMidi.IMA.SelectProfBins    ( QBinSelection, sumNSWProf, filterBin )
-import ZMidi.IMA.Rotations         ( Rot (..),  Rotations, RPrior (..)
-                                   , stdRotations )
+import ZMidi.IMA.Rotations         ( Rotations, stdRotations )
 import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
                                    , matchNSWPStore, pickMaxRotation, RotMaps
                                    , avgResult, evalMeter, printGtPMatch )
@@ -172,18 +171,16 @@ printIMA m = mapM_ (starMeter (ticksPerBeat . qMidiScore $ m))
   starMeter tb (TimedSeg (Timed t ts) s) = 
     do putStrLn . printf ("%6d: ======================= " ++ show ts 
                            ++ " =======================" ) $ t
-       mapM_ (toLine t ts) s where
+       mapM_ toLine s where
                       
-    -- prints one line e.g. "  2112:   2.2 -  1 /  2 1D : 397392 ***************"
-    toLine :: Time -> TimeSig -> Timed (Maybe ScoreEvent, SWeight) -> IO ()
-    toLine os x (Timed g (se,w)) = 
-      let (br, BarRat r) = getBarRat x tb g
+    -- prints one line e.g. "  2112:   2 -  1 /  2 1D : 397392 ***************"
+    toLine :: Timed (Maybe ScoreEvent, SWeight) -> IO ()
+    toLine (Timed g (se,w)) = 
+      let (br, BarRat r) = getBarRat ts tb g
       in putStrLn (printf ("%6d: %3d - %2d / %2d" ++ showMSE se ++ ": %6d " ++ toStar w) 
-                  (g+os) br (numerator r) (denominator r) w)
-
-      -- let (br, bib, BeatRat r) = getBeatInBar x tb g
-      -- in putStrLn (printf ("%6d: %3d.%1d - %2d / %2d" ++ showMSE se ++ ": %6d " ++ toStar w) 
-                  -- (g+os) br bib (numerator r) (denominator r) w)
+                  (g+t) -- we add the time stamp of the meter 
+                         -- which is 0 if there are no meter changes
+                  br (numerator r) (denominator r) w)
                   
     d = fromIntegral . maximum . map (snd . getEvent) $ s :: Double
     
