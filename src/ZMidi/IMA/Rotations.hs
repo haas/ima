@@ -53,6 +53,7 @@ toMeterKind :: TimeSig -> MeterKind
 toMeterKind ts = case ts of 
                    (TimeSig 4 4 _ _)  -> Duple
                    (TimeSig 2 4 _ _)  -> Duple
+                   (TimeSig 2 2 _ _)  -> Duple
                    (TimeSig 3 4 _ _)  -> Triple
                    (TimeSig 6 8 _ _)  -> Triple
                    (TimeSig 12 8 _ _) -> Duple
