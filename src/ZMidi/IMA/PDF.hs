@@ -2,6 +2,8 @@
 {-# LANGUAGE OverloadedStrings  #-}
 {-# LANGUAGE DeriveGeneric      #-}
 module ZMidi.IMA.PDF ( IMAPDF (..)
+                     , ToPDF
+                     , toIMAPDF
                      , readPDFs
                      ) where
 
@@ -29,7 +31,7 @@ data IMAPDF = IMAPDF { pdf        :: PDF [Double]
                      , pdfTimeSig :: TimeSig
                      , pdfPrior   :: Double
                      } 
-                   
+   
 -- | TODO Checks whether the sizes of all lists match
 sizeCheck :: ToPDF -> Bool
 sizeCheck = undefined
