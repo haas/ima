@@ -116,10 +116,8 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
               input :: Either FilePath FilePath
               input = case ( getArg arg InputFilepath
                            , getArg arg InputDirFilepath ) of
-                        -- we have two ways of identifying a file: by filename
-                       (Just f , Nothing) -> Left f
-                        -- or by basepath and id
-                       (Nothing, Just d ) -> Right d
+                       (Just f , Nothing) -> Left  f -- file
+                       (Nothing, Just d ) -> Right d -- directory
                        _                  -> usageError arg "Invalid filepaths" 
               
               r' = getOptReq arg RotationPath "no rotation file found" 

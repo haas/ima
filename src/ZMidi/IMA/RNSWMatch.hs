@@ -119,12 +119,12 @@ dontPickMeters :: [(GTMR, [PMatch])] -> [(GTMR, PMatch)]
 dontPickMeters = concatMap f 
   where f (t, ms) = map (\x -> (t, x)) ms
 
+-- intermediate data type for storing maximal rotations of 
+-- duple (left) and triple (right) metres
 type RotMaps = (Map Rot RPrior, Map Rot RPrior)
   
 -- | Given a list of matched results, we look rotation that yielded the best
 -- result using the time signature annotated in the data.
--- pickMaxRotation :: [(GTMR, [PMatch])] -> Map TimeSig (Map Rot RPrior) 
-                -- -> Either String (Map TimeSig (Map Rot RPrior))
 pickMaxRotation :: [(GTMR, [PMatch])] -> RotMaps -> Either String RotMaps
 pickMaxRotation d m = mapM (fmap pick . filtr) d >>= foldrM toRot m 
 
@@ -137,11 +137,6 @@ pickMaxRotation d m = mapM (fmap pick . filtr) d >>= foldrM toRot m
         filtr (GTMR t _, ms) = case filter (\p -> pmTimeSig p == t) $ ms of
           [] -> Left  ("TimeSignature not supported " ++ show t)
           x  -> Right (t,x)
-
-        -- Store the rotation in a Map 
-        -- toRot :: (TimeSig, Rot) -> Map TimeSig (Map Rot RPrior) 
-              -- -> Either String (Map TimeSig (Map Rot RPrior))
-        -- toRot (ts,r) x = return $ adjust (insertWith (+) r (RPrior 1)) ts x 
         
         toRot :: (TimeSig, Rot) -> RotMaps -> Either String RotMaps
         toRot (ts,r) (d,t) = case toMeterKind ts of
