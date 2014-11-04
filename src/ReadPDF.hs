@@ -57,7 +57,7 @@ multiNormal tpdf l =
 
 
 toPdfPrior :: ToPDF -> Double
-toPdfPrior pdf = case prior pdf of
+toPdfPrior p = case prior p of
                 [x] -> x
                 _   -> error "Incorrect JSON: found multiple priors"
                    

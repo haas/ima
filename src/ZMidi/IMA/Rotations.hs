@@ -76,8 +76,7 @@ genRots d = reverse . map toRotPr $ [0 .. pred d] where
 normPriors :: Rotations -> Rotations
 normPriors (Rotations d t) = Rotations (f d) (f t) where
 
-  f = map (second (/ s))
-  s = sumPriors (d ++ t)
+  f x = map (second (/ (sumPriors x))) x
                
   sumPriors :: [(Rot, RPrior)] -> RPrior
   sumPriors = foldr (\x y -> snd x + y) 0 where
