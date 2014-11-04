@@ -6,29 +6,29 @@ import System.Exit          ( ExitCode (..) )
 import Control.Monad        ( when )
 
 main :: IO ()
--- main = do (_,Just out, Just err,ph) <- runRScript ("D:\\" </> "R" </> "r-scripts" </> "FitGaus.R")
-main = do (_,_out,_err,ph) <- runRScript ("D:\\" </> "R" </> "r-scripts" </> "FitGaus.R")
-                                         (".." </> "out.csv") 
-                                         ("test.json")
-          -- hGetContents err >>= hPutStr stderr 
-          -- hGetContents out >>= hPutStr stdout
+main = do hdl <- openFile "myLog.txt" WriteMode
+          (_,Just out,_err,ph) <- createProcess $ runRScript
+              ("D:\\" </> "Haskell" </> "zmidi-basic" </> "R-Scripts" </> "FitGaus.R")
+              (".." </> "out.csv") 
+              ("test.json")
+
+          hGetContents out >>= hPutStr hdl
+          
           x <- waitForProcess ph
           when (x /= ExitSuccess) (hPutStr stderr "RScript failed to exit normally")
           
           
           
--- | Takes a home directory, an R script to run, and the function to call.
--- 'runRScript' will return @(mb_stdin_hdl, mb_stdout_hdl, mb_stderr_hdl, ph)@
-runRScript :: FilePath -> FilePath -> FilePath 
-           -> IO (Maybe Handle, Maybe Handle, Maybe Handle, ProcessHandle) 
+-- | Takes an R script to run, the input file, and the output file
+runRScript :: FilePath -> FilePath -> FilePath -> CreateProcess
 runRScript src inp out =
-  createProcess (proc "Rscript" [ "--vanilla"
-                                , "--verbose"
-                                , "-e"
-                                , show ( "source('" ++ src ++ "')")
-                                , "-e" 
-                                , show ( "fitAll('"++ inp ++ "','" ++ out ++"');q()")
-                                ] 
-                                ) -- { std_out = CreatePipe 
-                                  -- , std_err = CreatePipe 
-                                 -- }
+  (proc "Rscript" [ "--vanilla"
+               -- , "--verbose"
+                  , "-e"
+                  , show ( "source('" ++ src ++ "')")
+                  , "-e" 
+                  , show ( "fitAll('"++ inp ++ "','" ++ out ++"');q()")
+                  ] 
+                  ) { std_out = CreatePipe -- capture the streams
+                    , std_err = CreatePipe 
+                    }
