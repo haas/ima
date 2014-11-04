@@ -104,6 +104,12 @@ readRots :: FilePath -> IO Rotations
 readRots fp = BL.readFile fp >>=
          maybe (error ("readRots: cannot decode file: " ++ fp)) return . decode
 
+         
+--------------------------------------------------------------------------------
+-- Training
+--------------------------------------------------------------------------------
+
+train = undefined
 
 --------------------------------------------------------------------------------
 -- Matching
