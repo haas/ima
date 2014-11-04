@@ -16,7 +16,7 @@ import Data.Maybe               ( catMaybes )
 import GA                       ( Entity(..), GAConfig (..), evolveVerbose )
 import System.Random            ( Random (..), mkStdGen, getStdGen )
 import ZMidi.IO.Common          ( mapDir )
-import ReadPDF                  ( IMAPDF )
+import ZMidi.IMA.PDF            ( IMAPDF )
 import Control.Arrow            ( second )
 
 --------------------------------------------------------------------------------

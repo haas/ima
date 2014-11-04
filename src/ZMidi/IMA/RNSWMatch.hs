@@ -24,7 +24,7 @@ import ZMidi.IMA.Rotations
 import ZMidi.IMA.GTInfo         -- ( GTMR (..) )
 import ZMidi.IMA.NSWProf        ( NSWProf, NSWPStore (..), getProf )
 import ZMidi.IMA.RNSWProf       ( toDoubles, toRNSWProfWithTS )
-import ReadPDF                  ( IMAPDF(..) )
+import ZMidi.IMA.PDF            ( IMAPDF(..) )
 
 import Data.List                ( intercalate, maximumBy )
 import Data.Function            ( on )

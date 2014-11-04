@@ -9,14 +9,12 @@ import ZMidi.Score.Quantise           ( QBins (..) )
 import ZMidi.IO.Common                ( mapDir_, mapDir, foldrDir, readQMidiScore )
 import ZMidi.IO.IMA                   
 import ZMidi.IMA.SelectProfBins       ( selectQBins )
-import ZMidi.IMA.Rotations            ( normPriors, Rot, RPrior, Rotations )
+import ZMidi.IMA.Rotations            ( Rotations )
 import ZMidi.IMA.RNSWMatch            ( toRotations )
-import ZMidi.IMA.Internal             ( initMapTSMap )
 import ZMidi.IMA.GTInfo               ( GTInfo, maybeReadGT )
-import ReadPDF                        ( readPDFs )
+import ZMidi.IMA.PDF                  ( readPDFs )
 import ZMidi.IMA.GA                   ( runGA )
-import Data.Map.Strict                ( Map, empty, toList )
-import qualified Data.Map.Strict as M ( map )
+import Data.Map.Strict                ( Map, empty )
 import Control.Concurrent.ParallelIO  ( stopGlobalPool )
 --------------------------------------------------------------------------------
 -- Commandline argument parsing

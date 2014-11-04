@@ -1,9 +1,9 @@
 {-# OPTIONS_GHC -Wall           #-}
 {-# LANGUAGE OverloadedStrings  #-}
 {-# LANGUAGE DeriveGeneric      #-}
-module ReadPDF ( IMAPDF (..)
-               , readPDFs
-               ) where
+module ZMidi.IMA.PDF ( IMAPDF (..)
+                     , readPDFs
+                     ) where
 
 import Data.Aeson                           ( ToJSON (..), FromJSON (..), decode )
 import GHC.Generics                         ( Generic )

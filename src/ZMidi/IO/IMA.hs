@@ -33,7 +33,7 @@ import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
                                    , avgResult, evalMeter, printGtPMatch )
 import ZMidi.IMA.TimeSigSeg        ( TimedSeg (..) )
 
-import ReadPDF                     ( IMAPDF )
+import ZMidi.IMA.PDF               ( IMAPDF )
 import ZMidi.IMA.RNSWProf          ( toCSV, genHeader, toRNSWProfWithTS, toDoubles )
 
 import Data.Map.Strict             ( Map, fromList, toList, foldrWithKey )
