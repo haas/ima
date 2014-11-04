@@ -11,7 +11,6 @@ import GHC.Generics               ( Generic )
 import Control.Applicative
 import Control.Monad              ( mzero )
 
--- type Parameters = Map TimeSig TSParams
 data Parameters = Parameters { pRotations :: Rotations
                              , pTSParams  :: [TSParams]
                              } deriving (Generic)
@@ -42,4 +41,9 @@ instance FromJSON TSParams where
   
 toTSParams :: TimeSig -> [BarRat] -> ToPDF -> Double -> TSParams
 toTSParams ts s tpdf p = TSParams ts s tpdf (toIMAPDF tpdf) p
-                         
+
+stdParams :: Parameters
+stdParams = undefined
+
+stdTSParams :: TimeSig -> TSParams
+stdTSParams = undefined

@@ -22,21 +22,23 @@ module ZMidi.IO.IMA ( readNSWPStoreGeneric
 
 import ZMidi.Score
 import ZMidi.IO.Common             -- ( readQMidiScoreSafe, warning )
+import ZMidi.IO.RScript
 import ZMidi.IMA.Internal
 import ZMidi.IMA.Analyse
 import ZMidi.IMA.NSWProf           ( NSWPStore (..), NSWProf, setGT, showGTMRProf )
 import ZMidi.IMA.GTInfo            ( GTInfo (..), GTMR (..) )
-import ZMidi.IMA.SelectProfBins    ( QBinSelection, sumNSWProf, filterBin )
+import ZMidi.IMA.SelectProfBins    ( QBinSelection, sumNSWProf, filterBin, selectQBins )
 import ZMidi.IMA.Rotations         ( Rotations, stdRotations )
 import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
                                    , matchNSWPStore, pickMaxRotation, RotMaps
-                                   , avgResult, evalMeter, printGtPMatch )
+                                   , avgResult, evalMeter, printGtPMatch
+                                   , toRotations)
 import ZMidi.IMA.TimeSigSeg        ( TimedSeg (..) )
 
-import ZMidi.IMA.PDF               ( IMAPDF )
+import ZMidi.IMA.PDF               -- ( IMAPDF, readToPDFs )
 import ZMidi.IMA.RNSWProf          ( toCSV, genHeader, toRNSWProfWithTS, toDoubles )
 
-import Data.Map.Strict             ( Map, fromList, toList, foldrWithKey )
+import Data.Map.Strict             ( Map, fromList, toList, foldrWithKey, empty )
 -- import qualified Data.Map.Strict as M ( map )
 
 import IMA.InnerMetricalAnalysis hiding           ( Time(..) )
@@ -109,7 +111,38 @@ readRots fp = BL.readFile fp >>=
 -- Training
 --------------------------------------------------------------------------------
 
-train = undefined
+-- TODO test for dir
+train :: Int -> FilePath -> IO ()
+train b d = do let csv = "tmp.export.csv"
+                   fit = "pdf.fit.json" 
+                   -- replace by CLI parameter
+                   rs  = "D:\\" </> "Haskell" </> "zmidi-basic" </> "R-Scripts" </> "FitGaus.R"
+               
+               -- Calculate which profile bins have the heaviest spectral weights
+               s <- foldrDir sumNSWProfs empty d >>= return . selectQBins b
+               
+               -- export the profiles for the dataset given a bin selection
+               writeCSVHeader s csv >> mapDir_ (exportCSVProfs s csv) d
+               
+               -- Use R to fit a PDF to the meter profiles
+               -- todo more..?
+               runRScript rs csv fit
+               
+               -- read the resulting PDFs and process them
+               tps <- readToPDFs fit
+               let ips = map toIMAPDF tps
+               
+               -- estimate the best rotations based on which rotations predict
+               -- the meter best on the corpus as a whole
+               r <- foldrDir (trainRotPrior s ips) (empty, empty) d  
+                      >>= return . toRotations
+               
+               -- cleanup files... 
+               
+               -- wrap data in Parameters
+               
+               return ()
+               
 
 --------------------------------------------------------------------------------
 -- Matching

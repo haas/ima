@@ -3,6 +3,7 @@
 {-# LANGUAGE DeriveGeneric      #-}
 module ZMidi.IMA.PDF ( IMAPDF (..)
                      , ToPDF
+                     , readToPDFs
                      , toIMAPDF
                      , readPDFs
                      ) where
@@ -37,12 +38,20 @@ sizeCheck :: ToPDF -> Bool
 sizeCheck = undefined
 
 -- read the data
+
+-- depricated?
+
 readPDFs :: FilePath -> IO [IMAPDF]
 readPDFs fp = do d <- BL.readFile fp >>= return . decode :: IO (Maybe [ToPDF])
                  case d of
                    Just x -> return . map toIMAPDF $ x
                    _      -> error "There was a type / JSON missmatch"                   
 
+-- is this functoin in the right place?
+readToPDFs :: FilePath -> IO [ToPDF]
+readToPDFs fp = do d <- BL.readFile fp >>= return . decode :: IO (Maybe [ToPDF])
+                   maybe (error "There was a type / JSON missmatch") return d
+                   
 toIMAPDF :: ToPDF -> IMAPDF
 toIMAPDF tpdf = IMAPDF (multiNormal tpdf) (toPdfTimeSig tpdf) (toPdfPrior tpdf) 
                    
