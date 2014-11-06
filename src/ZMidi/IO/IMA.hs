@@ -40,7 +40,7 @@ import ZMidi.IMA.PDF               -- ( IMAPDF, readToPDFs )
 import ZMidi.IMA.Parameters
 import ZMidi.IMA.RNSWProf          ( toCSV, genHeader, toRNSWProfWithTS, toDoubles )
 
-import Data.Map.Strict             ( Map, fromList, toList, foldrWithKey, empty )
+import Data.Map.Strict             ( Map, fromList, toList, foldrWithKey, empty, insertWith )
 -- import qualified Data.Map.Strict as M ( map )
 
 import IMA.InnerMetricalAnalysis hiding           ( Time(..) )
@@ -123,7 +123,6 @@ train b d o = do let csv = "tmp.export.csv"
                  
                  -- Calculate which profile bins have the heaviest spectral weights
                  s <- foldrDir sumNSWProfs empty d >>= return . selectQBins b
-                 print s
                  putStrLn "Selected the meters, and profile bins"
                  -- TODO make a TS selection based on the number of training bars
                  
@@ -203,6 +202,16 @@ sumNSWProfs fp m = do d <- readNSWPStoreGeneric fp
                         Left  w -> warning fp w >> return m
                         Right p -> return p 
                       
+countMeters :: FilePath -> Map TimeSig Int -> IO (Map TimeSig Int)
+countMeters i m =   readNSWPStoreGeneric i 
+                >>= either (\x -> warning i x >> return m) (return . count)
+  
+  where count :: NSWPStore -> Map TimeSig Int
+        count = foldr c m . nswps
+        
+        c :: (GTMR, Map TimeSig NSWProf) -> Map TimeSig Int -> Map TimeSig Int 
+        c (GTMR ts _r, _) m' = insertWith (+) ts 1 m'
+        
         
 --------------------------------------------------------------------------------
 -- Printing the Inner Metrical Analysis

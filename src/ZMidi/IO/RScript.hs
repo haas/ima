@@ -21,8 +21,10 @@ runRScript scr inp out =
                   , "-e" 
                   , show ( "fitAll('"++ inp ++ "','" ++ out ++"');q()")
                   ] ) 
-                    { std_out = CreatePipe -- capture the streams
-                    -- , std_err = CreatePipe 
+                    { -- capture the streams, not printing anything
+                      std_out = CreatePipe 
+                      -- print possible errors to the std. out
+                    , std_err = Inherit
                     }
   
      -- hdl <- openFile "myLog.txt" WriteMode

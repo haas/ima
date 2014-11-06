@@ -16,7 +16,6 @@ import ZMidi.IMA.Internal             ( lookupErr )
 import ZMidi.IMA.NSWProf
 import ZMidi.IMA.Rotations            ( Rot (..), rotate )
 import ZMidi.IMA.GTInfo               ( GTMR (..) )
-import ZMidi.IMA.Constants            ( minTrainBars )
 import Data.List                      ( sort, sortBy )
 import Data.Foldable                  ( foldrM )
 import Data.Ord                       ( comparing, Down (..) )

@@ -1,7 +1,6 @@
 module ZMidi.IMA.Constants where
 
 import ZMidi.Score.Datatypes
-import ZMidi.IMA.NSWProf      ( NrOfBars )
 
 --------------------------------------------------------------------------------
 -- parameters
@@ -15,5 +14,3 @@ acceptedTimeSigs = [ TimeSig 2 2 0 0, TimeSig 2 4 0 0
                    , TimeSig 4 4 0 0, TimeSig 3 4 0 0
                    , TimeSig 6 8 0 0 ]
                    
-minTrainBars :: NrOfBars
-minTrainBars = 500
