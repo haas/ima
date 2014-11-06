@@ -1,6 +1,9 @@
 {-# LANGUAGE DeriveGeneric              #-}
 {-# LANGUAGE OverloadedStrings          #-}
-module ZMidi.IMA.Parameters where
+module ZMidi.IMA.Parameters ( TSParams (..)
+                            , Parameters (..)
+                            , toTSParams
+                            ) where
 
 import ZMidi.Score.Datatypes      ( TimeSig (..), BarRat )
 import ZMidi.IMA.SelectProfBins
@@ -32,15 +35,20 @@ instance ToJSON TSParams where
                                              , "tsPrior"   .= p ]
                                              
 instance FromJSON TSParams where 
-  parseJSON (Object v) = toTSParams       <$>
+  parseJSON (Object v) = toTSParams'      <$>
                          v .: "timeSig"   <*>
                          v .: "selection" <*>
                          v .: "pdf"       <*>
                          v .: "tsPrior"
-  parseJSON _          = mzero
+  parseJSON _          = mzero 
   
-toTSParams :: TimeSig -> [BarRat] -> ToPDF -> Double -> TSParams
-toTSParams ts s tpdf p = TSParams ts s tpdf (toIMAPDF tpdf) p
+toTSParams' :: TimeSig -> [BarRat] -> ToPDF -> Double -> TSParams
+toTSParams' ts s tpdf p = TSParams ts s tpdf (toIMAPDF tpdf) p
+  
+toTSParams :: [ToPDF] -> (TimeSig,[BarRat]) -> TSParams
+toTSParams ps (ts, s) = let p = findByTS ts ps 
+                        in  TSParams ts s p (toIMAPDF p) (toPdfPrior p)
+
 
 stdParams :: Parameters
 stdParams = undefined

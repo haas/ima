@@ -84,7 +84,7 @@ myArgs = [
          ]
 
 -- representing the mode of operation
-data Mode = CSV | Test | Prof | StoreProf | IMA | GARot | SelBin 
+data Mode = CSV | Test | Prof | StoreProf | IMA | GARot | SelBin | Train
           | TrainRot deriving (Eq)
 
 -- | An optional argument that is required by certain program modes
@@ -104,6 +104,7 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
                          "ga-rot"     -> GARot
                          "select-bin" -> SelBin
                          "train-rot"  -> TrainRot
+                         "train"      -> Train
                          m         -> usageError arg ("unrecognised mode: " ++ m)
               
               -- get parameters
@@ -128,6 +129,9 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
           
           -- do the parsing magic
           case (mode, input) of
+            (Train, Left  _) -> usageError arg "We can only train on a directory"
+            (Train, Right d) -> train 8 d out
+          
             (CSV  , Left  f) -> s' >>= \s -> exportCSVProfs s out f
             (CSV  , Right d) -> do s <- s'
                                    writeCSVHeader s out >> mapDir_ (exportCSVProfs s out) d

@@ -16,14 +16,17 @@ import ZMidi.IMA.Internal             ( lookupErr )
 import ZMidi.IMA.NSWProf
 import ZMidi.IMA.Rotations            ( Rot (..), rotate )
 import ZMidi.IMA.GTInfo               ( GTMR (..) )
+import ZMidi.IMA.Constants            ( minTrainBars )
 import Data.List                      ( sort, sortBy )
 import Data.Foldable                  ( foldrM )
 import Data.Ord                       ( comparing, Down (..) )
 import Data.Maybe                     ( fromJust )
-import qualified Data.Map.Strict as M ( map, lookup )
-import Data.Map.Strict                ( Map, toAscList, filterWithKey
+import qualified Data.Map.Strict as M ( map, lookup, filter )
+import Data.Map.Strict                ( Map, toAscList, filterWithKey, toList
                                       , findWithDefault, unionWith, insertWith )
 import Control.Arrow                  ( second )
+
+import Debug.Trace
 
 --------------------------------------------------------------------------------
 -- QBinSelection stuff
@@ -71,6 +74,8 @@ filterToList r s ts (NSWProf (_,p)) = map fnd . fromJust . M.lookup ts $ s
 sumNSWProf :: Map TimeSig NSWProf -> NSWPStore -> Either String (Map TimeSig NSWProf)
 sumNSWProf m n = foldrM doProf m $ nswps n where
 
+  -- N.B. the GTMR here comes from meter annotations stored in the MIDI data
+  -- see NSWProf for more info.
   doProf :: (GTMR, Map TimeSig NSWProf) -> Map TimeSig NSWProf 
          -> Either String (Map TimeSig NSWProf)
   doProf (GTMR ts _, ps) x = case M.lookup ts ps of 
@@ -85,7 +90,7 @@ sumNSWProf m n = foldrM doProf m $ nswps n where
 -- | creates a QBinSelection on a map of averaged NSWProfiles
 selectQBins :: Int -> Map TimeSig NSWProf -> QBinSelection
 selectQBins bs = M.map select where
-
+  
   select :: NSWProf -> [BarRat]
   select = sort . map fst                   -- and sort in regular order
          . take bs                          -- select 

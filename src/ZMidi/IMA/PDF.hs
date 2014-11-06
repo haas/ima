@@ -3,15 +3,19 @@
 {-# LANGUAGE DeriveGeneric      #-}
 module ZMidi.IMA.PDF ( IMAPDF (..)
                      , ToPDF
+                     , findByTS
                      , readToPDFs
                      , toIMAPDF
+                     , toPdfPrior
+                     , toPdfTimeSig
                      , readPDFs
                      ) where
 
 import Data.Aeson                           ( ToJSON (..), FromJSON (..), decode )
 import GHC.Generics                         ( Generic )
 import Data.Matrix                          
-import ZMidi.Score.Datatypes                (TimeSig (..))
+import Data.List                            ( find )
+import ZMidi.Score.Datatypes                ( TimeSig (..) )
 import qualified Data.ByteString.Lazy as BL ( readFile )
 
 -- TODO store vector lengths
@@ -24,10 +28,15 @@ data ToPDF = ToPDF { mu        :: [ Double ]
 
 instance ToJSON ToPDF
 instance FromJSON ToPDF               
-                   
+
+findByTS :: TimeSig -> [ToPDF] -> ToPDF
+findByTS (TimeSig n d _ _) pdfs = 
+  maybe (error ("findByTS: cannot find timesig: " ++ show n ++ "/" ++ show d))
+        id $ find (\x -> meter x == (n,d)) pdfs
+
 -- | The type of probability density functions
 type PDF a = a -> Double
-                   
+
 data IMAPDF = IMAPDF { pdf        :: PDF [Double]
                      , pdfTimeSig :: TimeSig
                      , pdfPrior   :: Double

@@ -14,7 +14,7 @@ model <- "XXX"
 # (starting at 1) to be considered.
 vars <- 8
 # the minimum number of data points required to be considered a meter
-minN <- 25
+minN <- 15
 
 # fit all meters
 fitAll <- function (file, out){

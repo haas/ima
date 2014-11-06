@@ -8,6 +8,7 @@ module ZMidi.IO.IMA ( readNSWPStoreGeneric
                     , readMatchPutLn
                     , trainRotPrior
                     , sumNSWProfs
+                    , train
                     -- | * Printing
                     , printMatchLine
                     , printMatchAgr
@@ -36,6 +37,7 @@ import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
 import ZMidi.IMA.TimeSigSeg        ( TimedSeg (..) )
 
 import ZMidi.IMA.PDF               -- ( IMAPDF, readToPDFs )
+import ZMidi.IMA.Parameters
 import ZMidi.IMA.RNSWProf          ( toCSV, genHeader, toRNSWProfWithTS, toDoubles )
 
 import Data.Map.Strict             ( Map, fromList, toList, foldrWithKey, empty )
@@ -112,36 +114,43 @@ readRots fp = BL.readFile fp >>=
 --------------------------------------------------------------------------------
 
 -- TODO test for dir
-train :: Int -> FilePath -> IO ()
-train b d = do let csv = "tmp.export.csv"
-                   fit = "pdf.fit.json" 
-                   -- replace by CLI parameter
-                   rs  = "D:\\" </> "Haskell" </> "zmidi-basic" </> "R-Scripts" </> "FitGaus.R"
-               
-               -- Calculate which profile bins have the heaviest spectral weights
-               s <- foldrDir sumNSWProfs empty d >>= return . selectQBins b
-               
-               -- export the profiles for the dataset given a bin selection
-               writeCSVHeader s csv >> mapDir_ (exportCSVProfs s csv) d
-               
-               -- Use R to fit a PDF to the meter profiles
-               -- todo more..?
-               runRScript rs csv fit
-               
-               -- read the resulting PDFs and process them
-               tps <- readToPDFs fit
-               let ips = map toIMAPDF tps
-               
-               -- estimate the best rotations based on which rotations predict
-               -- the meter best on the corpus as a whole
-               r <- foldrDir (trainRotPrior s ips) (empty, empty) d  
-                      >>= return . toRotations
-               
-               -- cleanup files... 
-               
-               -- wrap data in Parameters
-               
-               return ()
+train :: Int -> FilePath -> FilePath -> IO ()
+train b d o = do let csv = "tmp.export.csv"
+                     fit = "pdf.fit.json" 
+                     -- replace by CLI parameter
+                     rs  = "D:\\" </> "Haskell" </> "zmidi-basic" </> "R-Scripts" </> "FitGaus.R"
+              
+                 
+                 -- Calculate which profile bins have the heaviest spectral weights
+                 s <- foldrDir sumNSWProfs empty d >>= return . selectQBins b
+                 print s
+                 putStrLn "Selected the meters, and profile bins"
+                 -- TODO make a TS selection based on the number of training bars
+                 
+                 -- export the profiles for the dataset given a bin selection
+                 writeCSVHeader s csv >> mapDir_ (exportCSVProfs s csv) d
+                 
+                 -- Use R to fit a PDF to the meter profiles
+                 -- todo more..?
+                 runRScript rs csv fit
+                 putStrLn "Fitted PDFs to meter profiles"
+                 
+                 -- read the resulting PDFs and process them
+                 tps <- readToPDFs fit
+                 let -- convert the data into TimeSig dependent parameter sets
+                     tsps = map (toTSParams tps) . toList $ s
+                     ips  = map pPDF tsps -- TODO replace by TSParams
+                 
+                 -- estimate the best rotations based on which rotations predict
+                 -- the meter best on the corpus as a whole
+                 r <- foldrDir (trainRotPrior s ips) (empty, empty) d  
+                        >>= return . toRotations
+                 
+                 -- wrap all trained information data in Parameters datatype
+                 BL.writeFile o . encode $ Parameters r tsps
+                 putStrLn ("written parameters to: " ++ o)
+                 -- cleanup files...                  
+                 
                
 
 --------------------------------------------------------------------------------
