@@ -13,8 +13,6 @@ model <- "XXX"
 # informative bins than 12th, etc. vars considers the number of bins
 # (starting at 1) to be considered.
 vars <- 8
-# the minimum number of data points required to be considered a meter
-minN <- 15
 
 # fit all meters
 fitAll <- function (file, out){
@@ -26,14 +24,14 @@ fitAll <- function (file, out){
   for (i in m){
     name <- toString(i)
     dat  <- selMeter(a,name)        # select the right portion of the data
-    if (length(dat[,1]) > minN){    # do we have enough data?
-      print(name)
-      # code the name of the meter such that it can be easy be parsed as json
-      m <- sapply(strsplit(name, "/"),as.numeric)
-      p <- f$Freq[f$Var1==name] / n
-      # and add the meter as a pair
-      l[[i]] <- c(fitMVPDF(dat),prior=p, meter=list(c(m[1,1],m[2,1])))
-    }
+    print(name)
+    
+    # code the name of the meter such that it can be easy be parsed as json
+    m <- sapply(strsplit(name, "/"),as.numeric)
+    p <- f$Freq[f$Var1==name] / n
+    
+    # and add the meter as a pair
+    l[[i]] <- c(fitMVPDF(dat),prior=p, meter=list(c(m[1,1],m[2,1])))
   }
   
   # if an output file is provided print the json
@@ -56,21 +54,4 @@ fitMVPDF <- function (x){
   fit <- mvn(modelName = model, x)
   l <- list( mu = fit$parameters$mean[,1], sigma = fit$parameters$variance$Sigma, inv_sigma = ginv(fit$parameters$variance$Sigma))
   return(l)
-}
-
-# Returns the fit for a specific meter for manual inspection
-getFit <- function (x, file, fitmeter){
-  a <- read.csv(file)    # read data
-  m <- unique(a$meter)   # all meters
-  l <- list()            # result list
-  for (i in m){
-    name <- toString(i)
-    if(name==fitmeter){
-      dat  <- selMeter(a,name)              # select the right portion of the data
-      if (length(dat[,1]) > minN){          # do we have enough data?
-        l <- mvn(modelName = model,dat)
-      } 
-    }
-  }
-  return(dmvnorm(x, mean = l$parameters$mean[,1], sigma = l$parameters$variance$Sigma, log=FALSE))
 }

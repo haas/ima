@@ -19,7 +19,7 @@ runRScript scr inp out =
                   , "-e"
                   , show ( "source('" ++ scr ++ "')")
                   , "-e" 
-                  , show ( "fitAll('"++ inp ++ "','" ++ out ++"');q()")
+                  , show ( "fitAll('"++ inp ++ "','" ++ out ++"')")
                   ] ) 
                     { -- capture the streams, not printing anything
                       std_out = CreatePipe 

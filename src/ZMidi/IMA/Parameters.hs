@@ -60,9 +60,3 @@ toMeterPrior :: Map TimeSig Int -> Map TimeSig Double
 toMeterPrior m = let s = fromIntegral $ M.foldr (+) 0 m
                  in M.map ((/s) . fromIntegral) m
                         
-                        
-stdParams :: Parameters
-stdParams = undefined
-
-stdTSParams :: TimeSig -> TSParams
-stdTSParams = undefined

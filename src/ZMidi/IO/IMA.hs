@@ -121,10 +121,8 @@ train b d o =
   do let csv = "tmp.export.csv"
          fit = "pdf.fit.json" 
          -- replace by CLI parameter
-         -- rs  = "D:\\" </> "Haskell" </> "zmidi-basic" </> "R-Scripts" </> "FitGaus.R"
          rs  = "R-Scripts" </> "FitGaus.R"
-         
-         
+
      -- Count the meters 
      m <- foldrDir countMeters empty d >>= return . M.filter (> minNrOfProfs)
      
@@ -133,8 +131,6 @@ train b d o =
      
      -- Calculate which profile bins have the heaviest spectral weights
      s <- foldrDir sumNSWProfs empty d >>= return . selectQBins b . selectTS
-     putStrLn "Selected the meters, and profile bins"
-     -- TODO make a TS selection based on the number of training bars
      
      -- export the profiles for the dataset given a bin selection
      writeCSVHeader s csv >> mapDir_ (exportCSVProfs s csv) d
@@ -203,7 +199,7 @@ pHeader :: IO ()
 pHeader = putStrLn "Annotated\tEstimated\tMatch\tLog-Prob\tAnnotated\tEstimated\tMatch\tRot-Prior\tFile"
      
 --------------------------------------------------------------------------------
--- QBin Selection
+-- QBin and Metre Selection
 --------------------------------------------------------------------------------
 
 sumNSWProfs :: FilePath -> Map TimeSig NSWProf -> IO (Map TimeSig NSWProf)
