@@ -5,14 +5,17 @@ module ZMidi.IMA.Parameters ( TSParams (..)
                             , toTSParams
                             ) where
 
-import ZMidi.Score.Datatypes      ( TimeSig (..), BarRat )
+import ZMidi.Score.Datatypes          ( TimeSig (..), BarRat )
 import ZMidi.IMA.SelectProfBins
 import ZMidi.IMA.Rotations
 import ZMidi.IMA.PDF
+import ZMidi.IMA.Internal             ( lookupErr )
 import Data.Aeson                 -- ( ToJSON (..), FromJSON (..))
-import GHC.Generics               ( Generic )
+import GHC.Generics                   ( Generic )
 import Control.Applicative
-import Control.Monad              ( mzero )
+import Control.Monad                  ( mzero )
+import Data.Map.Strict                ( Map  )
+import qualified Data.Map.Strict as M ( map, foldr )
 
 data Parameters = Parameters { pRotations :: Rotations
                              , pTSParams  :: [TSParams]
@@ -45,11 +48,19 @@ instance FromJSON TSParams where
 toTSParams' :: TimeSig -> [BarRat] -> ToPDF -> Double -> TSParams
 toTSParams' ts s tpdf p = TSParams ts s tpdf (toIMAPDF tpdf) p
   
-toTSParams :: [ToPDF] -> (TimeSig,[BarRat]) -> TSParams
-toTSParams ps (ts, s) = let p = findByTS ts ps 
-                        in  TSParams ts s p (toIMAPDF p) (toPdfPrior p)
+toTSParams :: Map TimeSig Int -> [ToPDF] -> (TimeSig,[BarRat]) -> TSParams
+toTSParams m pfs (ts, s) = 
+  let f = findByTS ts pfs 
+      p = toMeterPrior m
+  in  TSParams ts s f (toIMAPDF f) 
+      (lookupErr ("toTSParams: timeSig not found: " ++ show ts) p ts)
 
-
+        
+toMeterPrior :: Map TimeSig Int -> Map TimeSig Double
+toMeterPrior m = let s = fromIntegral $ M.foldr (+) 0 m
+                 in M.map ((/s) . fromIntegral) m
+                        
+                        
 stdParams :: Parameters
 stdParams = undefined
 

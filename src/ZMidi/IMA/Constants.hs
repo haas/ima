@@ -10,11 +10,16 @@ import ZMidi.Score.Datatypes
 -- the amount of data during training
 
 acceptedTimeSigs :: [TimeSig]
-acceptedTimeSigs = [ TimeSig 2 2 0 0, TimeSig 2 4 0 0
-                   , TimeSig 4 4 0 0, TimeSig 3 4 0 0
-                   , TimeSig 6 8 0 0 ]
+acceptedTimeSigs = [ TimeSig 2  2 0 0
+                   , TimeSig 2  4 0 0
+                   , TimeSig 4  4 0 0
+                   , TimeSig 3  4 0 0
+                   , TimeSig 5  4 0 0
+                   , TimeSig 6  8 0 0 
+                   , TimeSig 7  8 0 0 
+                   , TimeSig 12 8 0 0 ]
                    
 minNrOfProfs :: Int
-minNrOfProfs = 15
+minNrOfProfs = 20
                    
 -- TODO set alpha parameter here

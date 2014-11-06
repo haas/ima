@@ -126,7 +126,7 @@ train b d o =
          
          
      -- Count the meters 
-     m <- countMeters d empty >>= return . M.filter (> minNrOfProfs)
+     m <- foldrDir countMeters empty d >>= return . M.filter (> minNrOfProfs)
      
          -- selects the timesigs that are comply with required minimum of profs
      let selectTS = filterWithKey (\y _ -> member y m)
@@ -147,7 +147,7 @@ train b d o =
      -- read the resulting PDFs and process them
      tps <- readToPDFs fit
      let -- convert the data into TimeSig dependent parameter sets
-         tsps = map (toTSParams tps) . toList $ s
+         tsps = map (toTSParams m tps) . toList $ s
          ips  = map pPDF tsps -- TODO replace by TSParams
      
      -- estimate the best rotations based on which rotations predict
@@ -221,9 +221,7 @@ countMeters i m =   readNSWPStoreGeneric i
         
         c :: (GTMR, Map TimeSig NSWProf) -> Map TimeSig Int -> Map TimeSig Int 
         c (GTMR ts _r, _) m' = insertWith (+) ts 1 m'
-        
-toMeterPrior :: Map TimeSig Int -> Map TimeSig Double
-toMeterPrior = undefined
+
 --------------------------------------------------------------------------------
 -- Printing the Inner Metrical Analysis
 --------------------------------------------------------------------------------
