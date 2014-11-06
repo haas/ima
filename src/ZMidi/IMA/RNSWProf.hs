@@ -21,7 +21,7 @@ import ZMidi.IMA.GTInfo              ( GTMR (..) )
 import Data.List                     ( intercalate )
 import Data.Maybe                    ( fromJust )
 import Data.Ratio                    ( numerator, denominator)
-import Data.Map.Strict               ( Map )
+import Data.Map.Strict               ( Map, member )
 import qualified Data.Map.Strict as M( lookup )
 import Text.Printf                   ( printf )
 
@@ -50,7 +50,9 @@ toCSV s n =
   let -- ignore rotation in this export (rotation is not annotated in MIDI data)
       f :: (GTMR, Map TimeSig NSWProf) -> Either String RNSWProf
       f (GTMR ts _, ps) = case M.lookup ts ps of
-           Just p  -> Right $ toRNSWProfWithTS 0 ts s p -- no rotation
+           Just p -> if member ts s 
+                     then Right $ toRNSWProfWithTS 0 ts s p -- no rotation
+                     else Left ("toCSV: Timesignature not selected: " ++ show ts)
            _ -> Left ("toCSV: TimeSignature not found in NSWPStore: " ++ show ts)
   
   in (mapM f . nswps $ n) >>= return . encode

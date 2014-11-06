@@ -14,3 +14,7 @@ acceptedTimeSigs = [ TimeSig 2 2 0 0, TimeSig 2 4 0 0
                    , TimeSig 4 4 0 0, TimeSig 3 4 0 0
                    , TimeSig 6 8 0 0 ]
                    
+minNrOfProfs :: Int
+minNrOfProfs = 15
+                   
+-- TODO set alpha parameter here

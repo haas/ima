@@ -51,15 +51,16 @@ filterBin r s ts = NSWProf . second (filterWithKey f) . nswprof
 -- and returns them in a list. If the selected bin is not present in the 
 -- profile 0 is returned
 filterToList :: Rot -> QBinSelection -> TimeSig -> NSWProf -> [NSWeight]
-filterToList r s ts (NSWProf (_,p)) = map fnd . fromJust . M.lookup ts $ s
+filterToList r s ts (NSWProf (_,p)) = map fnd 
+  . lookupErr ("filterToList: time signature not selected: " ++show ts) s $ ts
   
-  where fnd :: BarRat -> NSWeight
-        -- N.B. NSWeight is a log of the SWeight, we apply laplacian 
-        -- smoothing with alpha is 1, log 1 = 0. See NSWProf.normSWProfByBar
-        
-        -- TODO: unify the alpha parameter!
-        
-        fnd k = findWithDefault (NSWeight 0) (rotate r k) p
+    where fnd :: BarRat -> NSWeight
+          -- N.B. NSWeight is a log of the SWeight, we apply laplacian 
+          -- smoothing with alpha is 1, log 1 = 0. See NSWProf.normSWProfByBar
+          
+          -- TODO: unify the alpha parameter!
+          
+          fnd k = findWithDefault (NSWeight 0) (rotate r k) p
 
 --------------------------------------------------------------------------------
 -- Create a QBinSelection based on the most heaviest bins

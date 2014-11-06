@@ -35,13 +35,14 @@ import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
                                    , avgResult, evalMeter, printGtPMatch
                                    , toRotations)
 import ZMidi.IMA.TimeSigSeg        ( TimedSeg (..) )
-
+import ZMidi.IMA.Constants         ( minNrOfProfs )
 import ZMidi.IMA.PDF               -- ( IMAPDF, readToPDFs )
 import ZMidi.IMA.Parameters
 import ZMidi.IMA.RNSWProf          ( toCSV, genHeader, toRNSWProfWithTS, toDoubles )
 
-import Data.Map.Strict             ( Map, fromList, toList, foldrWithKey, empty, insertWith )
--- import qualified Data.Map.Strict as M ( map )
+import Data.Map.Strict             ( Map, fromList, toList, foldrWithKey, empty
+                                   , insertWith, member, filterWithKey )
+import qualified Data.Map.Strict as M ( filter )
 
 import IMA.InnerMetricalAnalysis hiding           ( Time(..) )
 
@@ -115,40 +116,49 @@ readRots fp = BL.readFile fp >>=
 
 -- TODO test for dir
 train :: Int -> FilePath -> FilePath -> IO ()
-train b d o = do let csv = "tmp.export.csv"
-                     fit = "pdf.fit.json" 
-                     -- replace by CLI parameter
-                     rs  = "D:\\" </> "Haskell" </> "zmidi-basic" </> "R-Scripts" </> "FitGaus.R"
-              
-                 
-                 -- Calculate which profile bins have the heaviest spectral weights
-                 s <- foldrDir sumNSWProfs empty d >>= return . selectQBins b
-                 putStrLn "Selected the meters, and profile bins"
-                 -- TODO make a TS selection based on the number of training bars
-                 
-                 -- export the profiles for the dataset given a bin selection
-                 writeCSVHeader s csv >> mapDir_ (exportCSVProfs s csv) d
-                 
-                 -- Use R to fit a PDF to the meter profiles
-                 -- todo more..?
-                 runRScript rs csv fit
-                 putStrLn "Fitted PDFs to meter profiles"
-                 
-                 -- read the resulting PDFs and process them
-                 tps <- readToPDFs fit
-                 let -- convert the data into TimeSig dependent parameter sets
-                     tsps = map (toTSParams tps) . toList $ s
-                     ips  = map pPDF tsps -- TODO replace by TSParams
-                 
-                 -- estimate the best rotations based on which rotations predict
-                 -- the meter best on the corpus as a whole
-                 r <- foldrDir (trainRotPrior s ips) (empty, empty) d  
-                        >>= return . toRotations
-                 
-                 -- wrap all trained information data in Parameters datatype
-                 BL.writeFile o . encode $ Parameters r tsps
-                 putStrLn ("written parameters to: " ++ o)
-                 -- cleanup files...                  
+train b d o = 
+
+  do let csv = "tmp.export.csv"
+         fit = "pdf.fit.json" 
+         -- replace by CLI parameter
+         -- rs  = "D:\\" </> "Haskell" </> "zmidi-basic" </> "R-Scripts" </> "FitGaus.R"
+         rs  = "R-Scripts" </> "FitGaus.R"
+         
+         
+     -- Count the meters 
+     m <- countMeters d empty >>= return . M.filter (> minNrOfProfs)
+     
+         -- selects the timesigs that are comply with required minimum of profs
+     let selectTS = filterWithKey (\y _ -> member y m)
+     
+     -- Calculate which profile bins have the heaviest spectral weights
+     s <- foldrDir sumNSWProfs empty d >>= return . selectQBins b . selectTS
+     putStrLn "Selected the meters, and profile bins"
+     -- TODO make a TS selection based on the number of training bars
+     
+     -- export the profiles for the dataset given a bin selection
+     writeCSVHeader s csv >> mapDir_ (exportCSVProfs s csv) d
+     
+     -- Use R to fit a PDF to the meter profiles
+     -- todo more..?
+     runRScript rs csv fit
+     putStrLn "Fitted PDFs to meter profiles"
+     
+     -- read the resulting PDFs and process them
+     tps <- readToPDFs fit
+     let -- convert the data into TimeSig dependent parameter sets
+         tsps = map (toTSParams tps) . toList $ s
+         ips  = map pPDF tsps -- TODO replace by TSParams
+     
+     -- estimate the best rotations based on which rotations predict
+     -- the meter best on the corpus as a whole
+     r <- foldrDir (trainRotPrior s ips) (empty, empty) d  
+            >>= return . toRotations
+     
+     -- wrap all trained information data in Parameters datatype
+     BL.writeFile o . encode $ Parameters r tsps
+     putStrLn ("written parameters to: " ++ o)
+     -- cleanup files...                  
                  
                
 
@@ -212,7 +222,8 @@ countMeters i m =   readNSWPStoreGeneric i
         c :: (GTMR, Map TimeSig NSWProf) -> Map TimeSig Int -> Map TimeSig Int 
         c (GTMR ts _r, _) m' = insertWith (+) ts 1 m'
         
-        
+toMeterPrior :: Map TimeSig Int -> Map TimeSig Double
+toMeterPrior = undefined
 --------------------------------------------------------------------------------
 -- Printing the Inner Metrical Analysis
 --------------------------------------------------------------------------------
