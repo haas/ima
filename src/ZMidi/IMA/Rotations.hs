@@ -62,7 +62,7 @@ toMeterKind ts = case ts of
 -- | Returns a list of four 'Rot'ations per time signature numerator:
 -- stdRotations :: QBins -> (QBins -> TimeSig -> [(Rot, RPrior)]) -> Rotations
 stdRotations ::  Rotations
-stdRotations = normPriors $ Rotations (genRots 24) (genRots 24)
+stdRotations = normPriors $ Rotations (genRots 8) (genRots 6)
 
 
 genRots :: Int -> [(Rot, RPrior)]

@@ -6,6 +6,7 @@ module ZMidi.IMA.SelectProfBins ( getSel
                                 , filterBin'
                                 , filterToList
                                 , filterToList'
+                                , select
                                 , QBinSelection
                                 -- * Select QBins on avg weight
                                 , selectQBins
@@ -31,6 +32,7 @@ import Control.Arrow                  ( second )
 --------------------------------------------------------------------------------
 -- QBinSelection stuff
 --------------------------------------------------------------------------------
+
 
                    
 -- | A selection of the SWProf bins with the strongest weights                     
@@ -75,8 +77,11 @@ filterToList r s ts (NSWProf (_,p)) = map fnd
 -- Given a selection, time signature selects the selected bins from a 'NSWProf'
 -- and returns them in a list. If the selected bin is not present in the 
 -- profile 0 is returned
-filterToList' :: TSParams -> Rot -> NSWProf -> [NSWeight]
-filterToList' pars r (NSWProf (_,p)) = map fnd $ pQBinSelect pars
+select :: TSParams -> Rot -> NSWProf -> [NSWeight]
+select p r = filterToList' (pQBinSelect p) r 
+
+filterToList' :: [BarRat] -> Rot -> NSWProf -> [NSWeight]
+filterToList' br r (NSWProf (_,p)) = map fnd br
   
     where fnd :: BarRat -> NSWeight
           -- N.B. NSWeight is a log of the SWeight, we apply laplacian 

@@ -15,7 +15,7 @@ model <- "XXX"
 vars <- 8
 
 # fit all meters
-fitAll <- function (file, out){
+fitAll <- function (file,sel,out){
   a <- read.csv(file)               # read data
   m <- unique(a$meter)              # all meters
   f <- as.data.frame(table(a$meter)) # Frequency of the different meters
@@ -23,7 +23,7 @@ fitAll <- function (file, out){
   l <- list()                       # result list
   for (i in m){
     name <- toString(i)
-    dat  <- selMeter(a,name)        # select the right portion of the data
+    dat  <- selMeter(a,name,sel)        # select the right portion of the data
     print(name)
     
     # code the name of the meter such that it can be easy be parsed as json
@@ -45,8 +45,8 @@ fitAll <- function (file, out){
 
 # In case the data is organised as: "3/4", 0.2,0.9, ... etc. 
 # This function will select the data based on the meter 
-selMeter <- function (dat, name) {
-  return (dat[dat$meter==name,][,c(2:(vars+1))])
+selMeter <- function (dat, name, sel) {
+  return (dat[dat$meter==name,][,sel])
 }
 
 # fit multi variate Gaussian to data

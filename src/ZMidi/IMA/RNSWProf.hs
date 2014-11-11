@@ -16,14 +16,14 @@ import ZMidi.IMA.NSWProf             ( NSWeight (..), normSWProfByBar, NSWProf
                                      , NSWPStore (..), getProf )
 import ZMidi.IMA.Analyse             ( toSWProfWithTS, SWMeterSeg )
 import ZMidi.IMA.TimeSigSeg          ( TimedSeg (..))
-import ZMidi.IMA.SelectProfBins      ( filterToList, filterToList', QBinSelection, getSel )
+import ZMidi.IMA.SelectProfBins      ( filterToList, filterToList', select, QBinSelection, getSel )
 import ZMidi.IMA.Rotations           ( Rot (..) )
 import ZMidi.IMA.GTInfo              ( GTMR (..) )
 import ZMidi.IMA.Parameters          ( Parameters (..), TSParams (..) )
 
 import Data.List                     ( intercalate )
 import Data.Maybe                    ( fromJust )
-import Data.Ratio                    ( numerator, denominator)
+import Data.Ratio                    ( numerator, denominator, (%) )
 import Data.Map.Strict               ( Map, member )
 import qualified Data.Map.Strict as M( lookup )
 import Text.Printf                   ( printf )
@@ -47,15 +47,16 @@ instance ToRecord RNSWProf where
 toDoubles :: RNSWProf -> [Double]
 toDoubles (RNSWProf t w) = map nsweight w
 
+cSVselection :: Int -> [BarRat]
+cSVselection d = map (\n -> BarRat (n % d)) $ [0 .. pred d] 
+
 -- | Top-level function that converts a 'QMidiFile' into CSV-writeable profiles
 toCSV :: QBinSelection -> NSWPStore -> Either String ByteString
 toCSV s n = 
   let -- ignore rotation in this export (rotation is not annotated in MIDI data)
       f :: (GTMR, Map TimeSig NSWProf) -> Either String RNSWProf
       f (GTMR ts _, ps) = case M.lookup ts ps of
-           Just p -> if member ts s 
-                     then Right $ toRNSWProfWithTS 0 ts s p -- no rotation
-                     else Left ("toCSV: Timesignature not selected: " ++ show ts)
+           Just p -> Right . RNSWProf ts . filterToList' (cSVselection 24) 0 $ p
            _ -> Left ("toCSV: TimeSignature not found in NSWPStore: " ++ show ts)
   
   in (mapM f . nswps $ n) >>= return . encode
@@ -66,12 +67,11 @@ toRNSWProfWithTS r ts s = RNSWProf ts . filterToList r s ts
   
 -- | transforms a 'NSWProf' into a n 'RNSWProf' given a 'TSParams' and a 'Rot'  
 toRNSWProf :: TSParams -> Rot -> NSWProf -> RNSWProf
-toRNSWProf p r = RNSWProf (pTimeSig p) . filterToList' p r
+toRNSWProf p r = RNSWProf (pTimeSig p) . select p r
        
 -- | writes a CSV Header to a file 
 genHeader :: QBinSelection -> String
-genHeader m = (++ "\n") . intercalate "," $ "meter" : 
-              (map printKey . fromJust . M.lookup (TimeSig 4 4 0 0) $ m) where
-            
-  printKey :: BarRat -> String
-  printKey (BarRat br) = show (numerator br) ++ "." ++ show (denominator br)            
+genHeader m = (++ "\n") . intercalate "," $ "meter" : (map printKey $ cSVselection 24) 
+  where        
+    printKey :: BarRat -> String
+    printKey (BarRat br) = show (numerator br) ++ "." ++ show (denominator br)            
