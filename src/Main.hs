@@ -14,13 +14,14 @@ import ZMidi.IMA.RNSWMatch            ( toRotations )
 import ZMidi.IMA.GTInfo               ( GTInfo, maybeReadGT )
 import ZMidi.IMA.PDF                  ( readPDFs )
 import ZMidi.IMA.GA                   ( runGA )
+import ZMidi.IMA.Parameters           ( Parameters )
 import Data.Map.Strict                ( Map, empty )
 import Control.Concurrent.ParallelIO  ( stopGlobalPool )
 --------------------------------------------------------------------------------
 -- Commandline argument parsing
 --------------------------------------------------------------------------------
 data MyArgs = Mode | InputFilepath | InputDirFilepath | OutFile | OutDir
-            | SelProfFilepath | RotationPath | TimeSigArg
+            | SelProfFilepath | RotationPath | TimeSigArg | ModelFilepath
             | GTFilepath | FitFilepath
                   deriving (Eq, Ord, Show)
 
@@ -52,10 +53,16 @@ myArgs = [
                  argDesc  = "Input file midi file to analyse"
                }
          , Arg { argIndex = FitFilepath,
-                 argAbbr  = Just 'p',
+                 argAbbr  = Just 'x',
                  argName  = Just "fit",
                  argData  = argDataOptional "filepath" ArgtypeString,
                  argDesc  = "Input json file with the mixture model parameters"
+               }
+         , Arg { argIndex = ModelFilepath,
+                 argAbbr  = Just 'p',
+                 argName  = Just "pars",
+                 argData  = argDataOptional "filepath" ArgtypeString,
+                 argDesc  = "Input json file with the model parameters"
                }
          , Arg { argIndex = InputDirFilepath,
                  argAbbr  = Just 'd',
@@ -120,10 +127,12 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
                        _                  -> usageError arg "Invalid filepaths" 
               
               r' = getOptReq arg RotationPath "no rotation file found" 
-                     readRots :: IO Rotations
+                     readJSON :: IO Rotations
               p' = getOptReq arg FitFilepath "no GMM fit file found" readPDFs
+              m' = getOptReq arg ModelFilepath "no parameter file found" 
+                     readJSON :: IO Parameters
               s' = getOptReq arg SelProfFilepath "no IMA Profile bin selection file found" 
-                     readJSON :: IO (Map TimeSig [BarRat])
+                     readJSONMap :: IO (Map TimeSig [BarRat])
 
           g <- maybeReadGT $ getArg arg GTFilepath :: IO (Maybe [GTInfo])
           
@@ -136,10 +145,15 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
             (CSV  , Right d) -> do s <- s'
                                    writeCSVHeader s out >> mapDir_ (exportCSVProfs s out) d
        
-            (Test , Left  f) -> do r <- r' ; p <- p' ; s <- s' ; pHeader
-                                   readMatchPutLn PRot s p r g f >> return ()
-            (Test , Right d) -> do r <- r' ; p <- p' ; s <- s' ; pHeader
-                                   x <-mapDir (readMatchPutLn PFile s p r g) d 
+            -- (Test , Left  f) -> do r <- r' ; p <- p' ; s <- s' ; pHeader
+                                   -- readMatchPutLn PRot s p r g f >> return ()
+            -- (Test , Right d) -> do r <- r' ; p <- p' ; s <- s' ; pHeader
+                                   -- x <-mapDir (readMatchPutLn PFile s p r g) d 
+                                   -- printMatchAgr . concat . catMaybes $ x            
+            (Test , Left  f) -> do m <- m' ; pHeader
+                                   readMatchPutLn' PRot m g f >> return ()
+            (Test , Right d) -> do m <- m' ; pHeader
+                                   x <-mapDir (readMatchPutLn' PFile m g) d 
                                    printMatchAgr . concat . catMaybes $ x
             
             (StoreProf, Left  f) -> exportNSWPStore od f

@@ -5,6 +5,7 @@ module ZMidi.IO.IMA ( readNSWPStoreGeneric
                     , writeCSVHeader
                     , Print (..)
                     , pHeader
+                    , readMatchPutLn'
                     , readMatchPutLn
                     , trainRotPrior
                     , sumNSWProfs
@@ -17,8 +18,8 @@ module ZMidi.IO.IMA ( readNSWPStoreGeneric
                     -- * JSON import and export
                     , writeJSON
                     , readJSON
+                    , readJSONMap
                     , writeRots
-                    , readRots
                     ) where
 
 import ZMidi.Score
@@ -95,21 +96,21 @@ writeCSVHeader m out = writeFile out . genHeader $ m
 writeJSON :: ToJSON a => FilePath -> Map TimeSig a -> IO ()
 writeJSON fp = BL.writeFile fp . encode . toList 
 
-readJSON :: FromJSON a => FilePath -> IO (Map TimeSig a)
-readJSON fp = do mr <- BL.readFile fp >>= return . decode
-                 case mr of 
-                   Just r  -> do putStrLn ("read TimeSig Map: " ++ fp)
-                                 return . fromList $ r 
-                   Nothing -> error "readRotations: cannot parse rotations JSON"  
+readJSONMap :: FromJSON a => FilePath -> IO (Map TimeSig a)
+readJSONMap fp = do mr <- BL.readFile fp >>= return . decode
+                    case mr of 
+                      Just r  -> do putStrLn ("read TimeSig Map: " ++ fp)
+                                    return . fromList $ r 
+                      Nothing -> error "readJSONMap: cannot parse JSON"  
 
 writeRots :: FilePath -> Rotations -> IO()
 writeRots fp = BL.writeFile fp . encode 
 
-readRots :: FilePath -> IO Rotations
-readRots fp = BL.readFile fp >>=
-         maybe (error ("readRots: cannot decode file: " ++ fp)) return . decode
+readJSON :: FromJSON a => FilePath -> IO a
+readJSON fp = BL.readFile fp >>=
+         maybe (error ("readJSON: cannot decode file: " ++ fp)) return . decode
 
-         
+
 --------------------------------------------------------------------------------
 -- Training
 --------------------------------------------------------------------------------
