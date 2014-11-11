@@ -3,6 +3,7 @@
 -- | This module deals with selecting the SWProf bins used to estimate the meter
 module ZMidi.IMA.SelectProfBins ( getSel
                                 , filterBin
+                                , filterBin'
                                 , filterToList
                                 , filterToList'
                                 , QBinSelection
@@ -17,18 +18,15 @@ import ZMidi.IMA.Internal             ( lookupErr )
 import ZMidi.IMA.NSWProf
 import ZMidi.IMA.Rotations            ( Rot (..), rotate )
 import ZMidi.IMA.GTInfo               ( GTMR (..) )
-import ZMidi.IMA.Parameters           ( Parameters (..), TSParams (..) )
+import ZMidi.IMA.Parameters           ( Parameters (..), TSParams (..), getParams )
 
 import Data.List                      ( sort, sortBy )
 import Data.Foldable                  ( foldrM )
 import Data.Ord                       ( comparing, Down (..) )
-import Data.Maybe                     ( fromJust )
-import qualified Data.Map.Strict as M ( map, lookup, filter )
+import qualified Data.Map.Strict as M ( map, lookup )
 import Data.Map.Strict                ( Map, toAscList, filterWithKey, toList
                                       , findWithDefault, unionWith, insertWith )
 import Control.Arrow                  ( second )
-
-import Debug.Trace
 
 --------------------------------------------------------------------------------
 -- QBinSelection stuff
@@ -50,6 +48,15 @@ filterBin r s ts = NSWProf . second (filterWithKey f) . nswprof
         f :: BarRat -> a -> Bool
         f k _ = k `elem` l
 
+-- removes all bins from an 'NSWProf' that are not specified in a 'QBinSelection'
+filterBin' :: Parameters -> Rot -> TimeSig -> NSWProf -> NSWProf 
+filterBin' p r ts = NSWProf . second (filterWithKey f) . nswprof
+
+  where l = map (rotate r) . pQBinSelect . getParams p $ ts 
+        
+        f :: BarRat -> a -> Bool
+        f k _ = k `elem` l
+        
 -- Given a selection, time signature selects the selected bins from a 'NSWProf'
 -- and returns them in a list. If the selected bin is not present in the 
 -- profile 0 is returned

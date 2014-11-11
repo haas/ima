@@ -29,7 +29,7 @@ import ZMidi.IMA.Internal
 import ZMidi.IMA.Analyse
 import ZMidi.IMA.NSWProf           ( NSWPStore (..), NSWProf, setGT, showGTMRProf )
 import ZMidi.IMA.GTInfo            ( GTInfo (..), GTMR (..) )
-import ZMidi.IMA.SelectProfBins    ( QBinSelection, sumNSWProf, filterBin, selectQBins )
+import ZMidi.IMA.SelectProfBins    ( QBinSelection, sumNSWProf, filterBin, filterBin', selectQBins )
 import ZMidi.IMA.Rotations         ( Rotations, stdRotations )
 import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
                                    , matchNSWPStore, matchNSWPStore', pickMaxRotation, RotMaps
@@ -39,7 +39,7 @@ import ZMidi.IMA.TimeSigSeg        ( TimedSeg (..) )
 import ZMidi.IMA.Constants         ( minNrOfProfs )
 import ZMidi.IMA.PDF               -- ( IMAPDF, readToPDFs )
 import ZMidi.IMA.Parameters
-import ZMidi.IMA.RNSWProf          ( toCSV, genHeader, toRNSWProfWithTS, toDoubles )
+import ZMidi.IMA.RNSWProf          ( toCSV, genHeader, toRNSWProf, toRNSWProfWithTS, toDoubles )
 
 import Data.Map.Strict             ( Map, fromList, toList, foldrWithKey, empty
                                    , insertWith, member, filterWithKey )
@@ -277,8 +277,8 @@ printIMA m = mapM_ (starMeter (ticksPerBeat . qMidiScore $ m))
 -- time-signature and rotation CLI arguments. 
     
 -- Analyses a MidiFile verbosely by printing the spectral weight profiles
-analyseProfile :: Maybe [GTInfo] -> QBinSelection -> NSWPStore -> IO ()
-analyseProfile mGT s n =
+analyseProfile :: Maybe [GTInfo] -> Parameters -> NSWPStore -> IO ()
+analyseProfile mGT ps n =
   putStrLn . intercalate "\n" $ (nswpsFile n : (concatMap prnt . nswps . g $ n))
   
   where -- g = maybe (const (error "no groundtruth")) setGT mGT :: NSWPStore -> NSWPStore
@@ -289,8 +289,11 @@ analyseProfile mGT s n =
                                : foldrWithKey select [] m
         
           where select :: TimeSig -> NSWProf -> [String] -> [String]
-                select t p y = ("TimeSig:" ++ show t) 
-                             : (show $ filterBin r s t p) 
-                             : (show . toDoubles . toRNSWProfWithTS r t s $ p)
+                select t p y | not (hasParams ps t) 
+                             = ("Timesig: " ++ show t ++ " not supported") : y
+                             | otherwise 
+                             = ("TimeSig:" ++ show t) 
+                             : (show $ filterBin' ps r t p) 
+                             : (show . toDoubles . toRNSWProf (getParams ps t) r $ p)
                              : "" : y   
        

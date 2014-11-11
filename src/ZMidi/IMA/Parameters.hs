@@ -3,6 +3,8 @@
 module ZMidi.IMA.Parameters ( TSParams (..)
                             , Parameters (..)
                             , toTSParams
+                            , getParams
+                            , hasParams
                             ) where
 
 import ZMidi.Score.Datatypes          ( TimeSig (..), BarRat )
@@ -16,6 +18,8 @@ import Control.Applicative
 import Control.Monad                  ( mzero )
 import Data.Map.Strict                ( Map  )
 import qualified Data.Map.Strict as M ( map, foldr )
+import Data.List                      ( find )
+import Data.Maybe                     ( isJust )
 
 data Parameters = Parameters { pRotations :: Rotations
                              , pTSParams  :: [TSParams]
@@ -23,7 +27,7 @@ data Parameters = Parameters { pRotations :: Rotations
                              
 instance ToJSON Parameters
 instance FromJSON Parameters
-                             
+                    
 data TSParams = TSParams { pTimeSig    :: TimeSig
                          , pQBinSelect :: [BarRat]
                          , pToPDF      :: ToPDF
@@ -59,4 +63,14 @@ toTSParams m pfs (ts, s) =
 toMeterPrior :: Map TimeSig Int -> Map TimeSig Double
 toMeterPrior m = let s = fromIntegral $ M.foldr (+) 0 m
                  in M.map ((/s) . fromIntegral) m
+                 
+getParams :: Parameters -> TimeSig -> TSParams
+getParams p ts = maybe (error ("getParams: can't find timesig: " ++ show ts)) id
+               . findParams p $ ts
+               
+hasParams :: Parameters -> TimeSig -> Bool
+hasParams p = isJust . findParams p 
+
+findParams :: Parameters -> TimeSig -> Maybe TSParams
+findParams p ts = find (\x -> pTimeSig x == ts) . pTSParams $ p
                         

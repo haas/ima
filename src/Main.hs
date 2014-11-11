@@ -126,8 +126,8 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
                        (Nothing, Just d ) -> Right d -- directory
                        _                  -> usageError arg "Invalid filepaths" 
               
-              r' = getOptReq arg RotationPath "no rotation file found" 
-                     readJSON :: IO Rotations
+              -- r' = getOptReq arg RotationPath "no rotation file found" 
+                     -- readJSON :: IO Rotations
               p' = getOptReq arg FitFilepath "no GMM fit file found" readPDFs
               m' = getOptReq arg ModelFilepath "no parameter file found" 
                      readJSON :: IO Parameters
@@ -162,8 +162,8 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
             (IMA  , Left  f) -> readQMidiScore f >>= printIMA
             (IMA  , Right _) -> usageError arg "We can only analyse a file"
             
-            (Prof , Left  f) -> do s <- s'
-                                   readNSWPStoreGeneric f >>= either error (analyseProfile g s)
+            (Prof , Left  f) -> do m <- m' 
+                                   readNSWPStoreGeneric f >>= either error (analyseProfile g m)
             (Prof , Right _) -> usageError arg "We can only profile a file" 
             
             (GARot, Left  _) -> usageError arg "We can only evolve on a directory"
