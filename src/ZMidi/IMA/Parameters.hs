@@ -6,7 +6,7 @@ module ZMidi.IMA.Parameters ( TSParams (..)
                             ) where
 
 import ZMidi.Score.Datatypes          ( TimeSig (..), BarRat )
-import ZMidi.IMA.SelectProfBins
+-- import ZMidi.IMA.SelectProfBins
 import ZMidi.IMA.Rotations
 import ZMidi.IMA.PDF
 import ZMidi.IMA.Internal             ( lookupErr )

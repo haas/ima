@@ -8,6 +8,7 @@ module ZMidi.IMA.RNSWMatch( PMatch (..)
                           , Result (..)
                           , meterFail
                           , matchNSWPStore
+                          , matchNSWPStore'
                           , evalMeter
                           , avgResult
                           , pickMeters
@@ -23,8 +24,9 @@ import ZMidi.IMA.SelectProfBins ( QBinSelection )
 import ZMidi.IMA.Rotations      
 import ZMidi.IMA.GTInfo         -- ( GTMR (..) )
 import ZMidi.IMA.NSWProf        ( NSWProf, NSWPStore (..), getProf )
-import ZMidi.IMA.RNSWProf       ( toDoubles, toRNSWProfWithTS )
+import ZMidi.IMA.RNSWProf       ( toDoubles, toRNSWProfWithTS, toRNSWProf )
 import ZMidi.IMA.PDF            ( IMAPDF(..) )
+import ZMidi.IMA.Parameters     ( Parameters (..), TSParams (..) )
 
 import Data.List                ( intercalate, maximumBy )
 import Data.Function            ( on )
@@ -197,5 +199,26 @@ matchNSWPStore rs s pdfs (NSWPStore q i fp) = map matchSeg i
           in PMatch ts p r rp m q fp
 
 
-
+-- | Matches meter profiles
+matchNSWPStore' :: Parameters -> NSWPStore -> [(GTMR, [PMatch])]
+matchNSWPStore' (Parameters rs pars) (NSWPStore q i fp) = map matchSeg i
+  
+  where 
+        matchSeg :: (GTMR, Map TimeSig NSWProf) -> (GTMR, [PMatch])
+        matchSeg (gt, x) = (gt, concatMap (matchPDF x) pars)
+  
+        -- matches a single pdf, creating the profile is independent of the 
+        -- rotation and happens here
+        matchPDF :: Map TimeSig NSWProf -> TSParams -> [PMatch]
+        matchPDF ps par = [ getRotProb pf r | r <- getRot rs ts ]
+          where ts = pTimeSig par
+                pf = getProf ps ts
+          
+                -- Calculates the match for all rotations  
+                getRotProb :: NSWProf -> (Rot, RPrior) -> PMatch
+                getRotProb pf (r,rp) = 
+                  let d  = toDoubles $ toRNSWProf par r pf
+                      m  = log $ pdf (pPDF par) d
+                      p  = NSWDist $ log (pTSPrior par) + m + log (rprior rp)
+                  in PMatch ts p r rp m q fp
   

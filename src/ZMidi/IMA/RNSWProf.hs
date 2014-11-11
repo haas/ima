@@ -1,6 +1,7 @@
 module ZMidi.IMA.RNSWProf ( RNSWProf (..)
                           -- , toRNSWProf
                           , toRNSWProfWithTS
+                          , toRNSWProf
                           , toDoubles
                           , toCSV
                           , genHeader
@@ -15,9 +16,11 @@ import ZMidi.IMA.NSWProf             ( NSWeight (..), normSWProfByBar, NSWProf
                                      , NSWPStore (..), getProf )
 import ZMidi.IMA.Analyse             ( toSWProfWithTS, SWMeterSeg )
 import ZMidi.IMA.TimeSigSeg          ( TimedSeg (..))
-import ZMidi.IMA.SelectProfBins      ( filterToList, QBinSelection, getSel )
+import ZMidi.IMA.SelectProfBins      ( filterToList, filterToList', QBinSelection, getSel )
 import ZMidi.IMA.Rotations           ( Rot (..) )
 import ZMidi.IMA.GTInfo              ( GTMR (..) )
+import ZMidi.IMA.Parameters          ( Parameters (..), TSParams (..) )
+
 import Data.List                     ( intercalate )
 import Data.Maybe                    ( fromJust )
 import Data.Ratio                    ( numerator, denominator)
@@ -60,7 +63,11 @@ toCSV s n =
 -- | transforms a 'NSWProf' into a n 'RNSWProf' given a particular 'TimeSig'
 toRNSWProfWithTS :: Rot -> TimeSig -> QBinSelection -> NSWProf -> RNSWProf
 toRNSWProfWithTS r ts s = RNSWProf ts . filterToList r s ts
-            
+  
+-- | transforms a 'NSWProf' into a n 'RNSWProf' given a 'TSParams' and a 'Rot'  
+toRNSWProf :: TSParams -> Rot -> NSWProf -> RNSWProf
+toRNSWProf p r = RNSWProf (pTimeSig p) . filterToList' p r
+       
 -- | writes a CSV Header to a file 
 genHeader :: QBinSelection -> String
 genHeader m = (++ "\n") . intercalate "," $ "meter" : 
