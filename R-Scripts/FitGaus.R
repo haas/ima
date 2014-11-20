@@ -26,7 +26,7 @@ fitAll <- function (file,meter,sel,out){
   p <- f$Freq[f$Var1==meter] / n
   
   # and add the meter as a pair
-  l <- c(fitMVPDF(dat),prior=p, meter=list(c(m[1,1],m[2,1])))
+  l[[meter]] <- c(fitMVPDF(dat),prior=p, meter=list(c(m[1,1],m[2,1])))
     
   
   # if an output file is provided print the json
