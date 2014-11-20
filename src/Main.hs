@@ -143,16 +143,11 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
           
             (CSV  , Left  f) -> exportCSVProfs out f
             (CSV  , Right d) -> writeCSVHeader out >> mapDir_ (exportCSVProfs out) d
-       
-            -- (Test , Left  f) -> do r <- r' ; p <- p' ; s <- s' ; pHeader
-                                   -- readMatchPutLn PRot s p r g f >> return ()
-            -- (Test , Right d) -> do r <- r' ; p <- p' ; s <- s' ; pHeader
-                                   -- x <-mapDir (readMatchPutLn PFile s p r g) d 
-                                   -- printMatchAgr . concat . catMaybes $ x            
+                
             (Test , Left  f) -> do m <- m' ; pHeader
-                                   readMatchPutLn' PRot m g f >> return ()
+                                   readMatchPutLn PRot m g f >> return ()
             (Test , Right d) -> do m <- m' ; pHeader
-                                   x <-mapDir (readMatchPutLn' PFile m g) d 
+                                   x <-mapDir (readMatchPutLn PFile m g) d 
                                    printMatchAgr . concat . catMaybes $ x
             
             (StoreProf, Left  f) -> exportNSWPStore od f

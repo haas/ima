@@ -5,8 +5,7 @@ module ZMidi.IO.IMA ( readNSWPStoreGeneric
                     , writeCSVHeader
                     , Print (..)
                     , pHeader
-                    , readMatchPutLn'
-                    -- , readMatchPutLn
+                    , readMatchPutLn
                     , trainRotPrior
                     , sumNSWProfs
                     , train
@@ -29,10 +28,10 @@ import ZMidi.IMA.Internal
 import ZMidi.IMA.Analyse
 import ZMidi.IMA.NSWProf           ( NSWPStore (..), NSWProf, setGT, showGTMRProf )
 import ZMidi.IMA.GTInfo            ( GTInfo (..), GTMR (..) )
-import ZMidi.IMA.SelectProfBins    ( QBinSelection, sumNSWProf, filterBin', selectQBins )
+import ZMidi.IMA.SelectProfBins    ( sumNSWProf, filterBin', selectQBins )
 import ZMidi.IMA.Rotations         ( Rotations, stdRotations )
 import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
-                                   , matchNSWPStore', pickMaxRotation, RotMaps
+                                   , matchNSWPStore, pickMaxRotation, RotMaps
                                    , avgResult, evalMeter, printGtPMatch
                                    , toRotations)
 import ZMidi.IMA.TimeSigSeg        ( TimedSeg (..) )
@@ -161,42 +160,21 @@ train b d o =
 
 data Print = PRot | PFile | None
 
-readMatchPutLn' :: Print -> Parameters -> Maybe [GTInfo] -> FilePath 
+readMatchPutLn :: Print -> Parameters -> Maybe [GTInfo] -> FilePath 
                 -> IO (Maybe ([(GTMR, PMatch)]))
-readMatchPutLn' prnt pars mGT fp = 
+readMatchPutLn prnt pars mGT fp = 
   do let f = case prnt of
                PRot  -> printMatchLine . dontPickMeters 
                PFile -> printMatchLine . pickMeters 
                None  -> \x -> return $!! pickMeters $!! x 
          -- update a ground-truth, if any
          g = maybe id setGT mGT
-         
-         -- TODO replace the code below by passing the Parameters type through
-         
-         
-         
+
      -- read the MIDI or profile data
      ima <- readNSWPStoreGeneric fp :: IO (Either String NSWPStore)
      case ima of
        Left  w -> warning fp w >> return Nothing 
-       Right x -> (f . matchNSWPStore' pars . g $ x) >>= return . Just
-{-
-readMatchPutLn :: Print -> QBinSelection -> [IMAPDF] -> Rotations 
-               -> Maybe [GTInfo] -> FilePath -> IO (Maybe ([(GTMR, PMatch)]))
-readMatchPutLn prnt s ps r mGT fp = 
-  do let f = case prnt of
-               PRot  -> printMatchLine . dontPickMeters 
-               PFile -> printMatchLine . pickMeters 
-               None  -> \x -> return $!! pickMeters $!! x 
-         -- update a ground-truth, if any
-         g = maybe id setGT mGT
-         
-     -- read the MIDI or profile data
-     ima <- readNSWPStoreGeneric fp :: IO (Either String NSWPStore)
-     case ima of
-       Left  w -> warning fp w >> return Nothing 
-       Right x -> (f . matchNSWPStore r s ps . g $ x) >>= return . Just
--}
+       Right x -> (f . matchNSWPStore pars . g $ x) >>= return . Just
 
 printMatchLine ::  [(GTMR, PMatch)] -> IO [(GTMR, PMatch)]
 printMatchLine m = do putStrLn . intercalate "\n" . map printGtPMatch $ m 
@@ -207,7 +185,7 @@ printMatchAgr = print . avgResult . evalMeter
 
 trainRotPrior :: Parameters -> FilePath -> RotMaps -> IO RotMaps  
 trainRotPrior ps fp m = 
-  do let f x = pickMaxRotation (matchNSWPStore' ps x) m
+  do let f x = pickMaxRotation (matchNSWPStore ps x) m
      ima <- readNSWPStoreGeneric fp :: IO (Either String NSWPStore)
      either (\x -> warning fp x >> return m) return (ima >>= f)
 

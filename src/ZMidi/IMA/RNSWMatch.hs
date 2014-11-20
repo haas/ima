@@ -7,8 +7,7 @@ module ZMidi.IMA.RNSWMatch( PMatch (..)
                           , Prob (..)
                           , Result (..)
                           , meterFail
-                          -- , matchNSWPStore
-                          , matchNSWPStore'
+                          , matchNSWPStore
                           , evalMeter
                           , avgResult
                           , pickMeters
@@ -20,11 +19,10 @@ module ZMidi.IMA.RNSWMatch( PMatch (..)
                           ) where
                        
 import ZMidi.Score 
-import ZMidi.IMA.SelectProfBins ( QBinSelection )
 import ZMidi.IMA.Rotations      
 import ZMidi.IMA.GTInfo         -- ( GTMR (..) )
 import ZMidi.IMA.NSWProf        ( NSWProf, NSWPStore (..), getProf )
-import ZMidi.IMA.RNSWProf       ( toDoubles, toRNSWProfWithTS, toRNSWProf )
+import ZMidi.IMA.RNSWProf       ( toDoubles, toRNSWProf )
 import ZMidi.IMA.PDF            ( IMAPDF(..) )
 import ZMidi.IMA.Parameters     ( Parameters (..), TSParams (..) )
 
@@ -128,7 +126,7 @@ type RotMaps = (Map Rot RPrior, Map Rot RPrior)
 -- | Given a list of matched results, we look rotation that yielded the best
 -- result using the time signature annotated in the data.
 pickMaxRotation :: [(GTMR, [PMatch])] -> RotMaps -> Either String RotMaps
-pickMaxRotation d m = mapM (fmap pick . filtr) d >>= foldrM toRot m 
+pickMaxRotation g m = mapM (fmap pick . filtr) g >>= foldrM toRot m 
 
   where -- picks the maximum rotation (like pickMeters)
         pick :: (TimeSig, [PMatch]) -> (TimeSig, Rot)
@@ -174,34 +172,8 @@ printGtPMatch (GTMR ts r, m) =
 -- (see the 2/9/2014 version of the TR)
 
 -- | Matches meter profiles
-matchNSWPStore :: Rotations -> QBinSelection -> [IMAPDF] -> NSWPStore -> [(GTMR, [PMatch])]
-matchNSWPStore rs s pdfs (NSWPStore q i fp) = map matchSeg i
-  
-  where 
-        matchSeg :: (GTMR, Map TimeSig NSWProf) -> (GTMR, [PMatch])
-        matchSeg (gt, x) = (gt, concatMap (matchPDF x) pdfs)
-  
-        -- matches a single pdf, creating the profile is independent of the 
-        -- rotation and happens here
-        matchPDF :: Map TimeSig NSWProf -> IMAPDF -> [PMatch]
-        matchPDF ps ip = 
-          let ts = pdfTimeSig ip 
-              pf = getProf ps ts
-          in [ getRotProb pf r ts ip | r <- getRot rs ts ]
-          
-        -- Calculates the match for all rotations  
-        getRotProb :: NSWProf -> (Rot, RPrior) -> TimeSig -> IMAPDF -> PMatch
-        getRotProb pf (r,rp) ts ip = 
-          let d  = toDoubles $ toRNSWProfWithTS r ts s pf
-              m  = log (pdf ip d)
-              p  = NSWDist $ {-log  (pdfPrior ip)  + -} m + log (rprior rp)
-              -- p  = NSWDist $ log (pdf ip d) + log (rprior rp)
-          in PMatch ts p r rp m q fp
-
-
--- | Matches meter profiles
-matchNSWPStore' :: Parameters -> NSWPStore -> [(GTMR, [PMatch])]
-matchNSWPStore' (Parameters rs pars) (NSWPStore q i fp) = map matchSeg i
+matchNSWPStore :: Parameters -> NSWPStore -> [(GTMR, [PMatch])]
+matchNSWPStore (Parameters rs pars) (NSWPStore q i fp) = map matchSeg i
   
   where 
         matchSeg :: (GTMR, Map TimeSig NSWProf) -> (GTMR, [PMatch])

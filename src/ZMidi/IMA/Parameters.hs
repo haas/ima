@@ -52,6 +52,8 @@ instance FromJSON TSParams where
 toTSParams' :: TimeSig -> [BarRat] -> ToPDF -> Double -> TSParams
 toTSParams' ts s tpdf p = TSParams ts s tpdf (toIMAPDF tpdf) p
   
+-- Given a Maps with meter counts, bin selection, and probability density 
+-- functions, create 'TSParams' 
 toTSParams :: Map TimeSig Int -> Map TimeSig [BarRat] -> Map TimeSig ToPDF
            -> [TSParams]
 toTSParams n s f = map toTSParam . keys $ s
