@@ -22,7 +22,7 @@ import qualified Data.ByteString.Lazy as BL ( readFile )
 data ToPDF = ToPDF { mu        :: [ Double ]
                    , sigma     :: [[Double]]
                    , inv_sigma :: [[Double]]
-                   , prior     :: [ Double ] -- Singleton
+                  -- , prior     :: [ Double ] -- Singleton
                    , meter     :: (Int,Int)
                    } deriving (Show, Generic)
 
@@ -77,9 +77,7 @@ multiNormal tpdf l =
 
 
 toPdfPrior :: ToPDF -> Double
-toPdfPrior p = case prior p of
-                [x] -> x
-                _   -> error "Incorrect JSON: found multiple priors"
+toPdfPrior p = undefined
                    
 toPdfTimeSig :: ToPDF -> TimeSig
 toPdfTimeSig tpdf = let (n,d) = meter tpdf in TimeSig n d 0 0

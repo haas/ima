@@ -16,7 +16,7 @@ import Data.Aeson                 -- ( ToJSON (..), FromJSON (..))
 import GHC.Generics                   ( Generic )
 import Control.Applicative
 import Control.Monad                  ( mzero )
-import Data.Map.Strict                ( Map  )
+import Data.Map.Strict                ( Map, keys  )
 import qualified Data.Map.Strict as M ( map, foldr )
 import Data.List                      ( find )
 import Data.Maybe                     ( isJust )
@@ -52,12 +52,25 @@ instance FromJSON TSParams where
 toTSParams' :: TimeSig -> [BarRat] -> ToPDF -> Double -> TSParams
 toTSParams' ts s tpdf p = TSParams ts s tpdf (toIMAPDF tpdf) p
   
-toTSParams :: Map TimeSig Int -> [ToPDF] -> (TimeSig,[BarRat]) -> TSParams
-toTSParams m pfs (ts, s) = 
-  let f = findByTS ts pfs 
-      p = toMeterPrior m
-  in  TSParams ts s f (toIMAPDF f) 
-      (lookupErr ("toTSParams: timeSig not found: " ++ show ts) p ts)
+toTSParams :: Map TimeSig Int -> Map TimeSig [BarRat] -> Map TimeSig ToPDF
+           -> [TSParams]
+toTSParams n s f = map toTSParam . keys $ s
+
+  where p = toMeterPrior n :: Map TimeSig Double
+  
+        lkup :: Map TimeSig a -> TimeSig -> a
+        lkup m t = lookupErr ("toTSParams: timeSig not found: " ++ show t) m t
+       
+        toTSParam :: TimeSig -> TSParams
+        toTSParam ts = let pdf = lkup f ts 
+                       in TSParams ts (lkup s ts) pdf (toIMAPDF pdf) (lkup p ts)        
+  
+-- toTSParams :: Map TimeSig Int -> [ToPDF] -> (TimeSig,[BarRat]) -> TSParams
+-- toTSParams m pfs (ts, s) = 
+  -- let f = findByTS ts pfs 
+      -- p = toMeterPrior m
+  -- in  TSParams ts s f (toIMAPDF f) 
+      -- (lookupErr ("toTSParams: timeSig not found: " ++ show ts) p ts)
 
         
 toMeterPrior :: Map TimeSig Int -> Map TimeSig Double

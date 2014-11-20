@@ -12,21 +12,15 @@ model <- "XXX"
 # fit all meters
 fitAll <- function (file,meter,sel,out){
   a <- read.csv(file)               # read data
-  #m <- unique(a$meter)              # all meters
-  f <- as.data.frame(table(a$meter)) # Frequency of the different meters
-  n <- sum(f$Freq)
   l <- list()                       # result list
-  #for (i in m){
-  #name <- toString(i)
+
   dat  <- selMeter(a,meter,sel)        # select the right portion of the data
-  #print(meter)
   
   # code the name of the meter such that it can be easy be parsed as json
   m <- sapply(strsplit(meter, "/"),as.numeric)
-  p <- f$Freq[f$Var1==meter] / n
   
   # and add the meter as a pair
-  l[[meter]] <- c(fitMVPDF(dat),prior=p, meter=list(c(m[1,1],m[2,1])))
+  l[[meter]] <- c(fitMVPDF(dat), meter=list(c(m[1,1],m[2,1])))
     
   
   # if an output file is provided print the json
