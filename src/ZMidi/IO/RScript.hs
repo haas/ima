@@ -45,11 +45,10 @@ runRScript scr fcall =
      x <- waitForProcess ph
      when (x /= ExitSuccess) (hPutStr stderr "RScript failed to exit normally")
           
-fitMeter :: FilePath -> TimeSig -> [BarRat] -> IO ToPDF
-fitMeter csv ts s = 
+fitMeter :: FilePath -> FilePath -> TimeSig -> [BarRat] -> IO ToPDF
+fitMeter src csv ts s = 
   do let out = "out.json"
-     runRScript ("D:\\Haskell" </> "zmidi-basic" </> "R-Scripts" </> "FitGaus.R")
-                (toMeterFitCall csv ts s out)
+     runRScript src (toMeterFitCall csv ts s out)
      pdf <- readToPDFs out
      removeFile out
      case pdf of

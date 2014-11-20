@@ -51,8 +51,8 @@ cSVselection :: Int -> [BarRat]
 cSVselection d = map (\n -> BarRat (n % d)) $ [0 .. pred d] 
 
 -- | Top-level function that converts a 'QMidiFile' into CSV-writeable profiles
-toCSV :: QBinSelection -> NSWPStore -> Either String ByteString
-toCSV s n = 
+toCSV :: NSWPStore -> Either String ByteString
+toCSV n = 
   let -- ignore rotation in this export (rotation is not annotated in MIDI data)
       f :: (GTMR, Map TimeSig NSWProf) -> Either String RNSWProf
       f (GTMR ts _, ps) = case M.lookup ts ps of
@@ -70,8 +70,9 @@ toRNSWProf :: TSParams -> Rot -> NSWProf -> RNSWProf
 toRNSWProf p r = RNSWProf (pTimeSig p) . select p r
        
 -- | writes a CSV Header to a file 
-genHeader :: QBinSelection -> String
-genHeader m = (++ "\n") . intercalate "," $ "meter" : (map printKey $ cSVselection 24) 
-  where        
+genHeader :: String
+genHeader = (++ "\n") . intercalate "," $ "meter" 
+          : (map printKey $ cSVselection 24)  where
+       
     printKey :: BarRat -> String
     printKey (BarRat br) = show (numerator br) ++ "." ++ show (denominator br)            

@@ -6,7 +6,6 @@ module ZMidi.IMA.PDF ( IMAPDF (..)
                      , findByTS
                      , readToPDFs
                      , toIMAPDF
-                     , toPdfPrior
                      , toPdfTimeSig
                      , readPDFs
                      ) where
@@ -39,7 +38,6 @@ type PDF a = a -> Double
 
 data IMAPDF = IMAPDF { pdf        :: PDF [Double]
                      , pdfTimeSig :: TimeSig
-                     , pdfPrior   :: Double
                      } 
    
 -- | TODO Checks whether the sizes of all lists match
@@ -62,7 +60,7 @@ readToPDFs fp = do d <- BL.readFile fp >>= return . decode :: IO (Maybe [ToPDF])
                    maybe (error "There was a type / JSON missmatch") return d
                    
 toIMAPDF :: ToPDF -> IMAPDF
-toIMAPDF tpdf = IMAPDF (multiNormal tpdf) (toPdfTimeSig tpdf) (toPdfPrior tpdf) 
+toIMAPDF tpdf = IMAPDF (multiNormal tpdf) (toPdfTimeSig tpdf)
                    
 -- | multivariate normal
 multiNormal :: ToPDF -> PDF [Double]
@@ -74,10 +72,6 @@ multiNormal tpdf l =
       detSigma = detLU . fromLists . sigma $ tpdf  -- the determinant
   in (recip ( (2*pi) ** (fromIntegral k /2) * sqrt detSigma ))
     * exp (getElem 1 1 . scaleMatrix (-0.5) $ (transpose $ x-m) * invSigma * (x-m))   
-
-
-toPdfPrior :: ToPDF -> Double
-toPdfPrior p = undefined
                    
 toPdfTimeSig :: ToPDF -> TimeSig
 toPdfTimeSig tpdf = let (n,d) = meter tpdf in TimeSig n d 0 0

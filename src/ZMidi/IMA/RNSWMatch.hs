@@ -194,7 +194,7 @@ matchNSWPStore rs s pdfs (NSWPStore q i fp) = map matchSeg i
         getRotProb pf (r,rp) ts ip = 
           let d  = toDoubles $ toRNSWProfWithTS r ts s pf
               m  = log (pdf ip d)
-              p  = NSWDist $ log (pdfPrior ip) + m + log (rprior rp)
+              p  = NSWDist $ {-log  (pdfPrior ip)  + -} m + log (rprior rp)
               -- p  = NSWDist $ log (pdf ip d) + log (rprior rp)
           in PMatch ts p r rp m q fp
 

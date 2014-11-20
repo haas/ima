@@ -29,7 +29,7 @@ import ZMidi.IMA.Internal
 import ZMidi.IMA.Analyse
 import ZMidi.IMA.NSWProf           ( NSWPStore (..), NSWProf, setGT, showGTMRProf )
 import ZMidi.IMA.GTInfo            ( GTInfo (..), GTMR (..) )
-import ZMidi.IMA.SelectProfBins    ( QBinSelection, sumNSWProf, filterBin, filterBin', selectQBins )
+import ZMidi.IMA.SelectProfBins    ( QBinSelection, sumNSWProf, filterBin', selectQBins )
 import ZMidi.IMA.Rotations         ( Rotations, stdRotations )
 import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
                                    , matchNSWPStore, matchNSWPStore', pickMaxRotation, RotMaps
@@ -39,7 +39,7 @@ import ZMidi.IMA.TimeSigSeg        ( TimedSeg (..) )
 import ZMidi.IMA.Constants         ( minNrOfProfs )
 import ZMidi.IMA.PDF               -- ( IMAPDF, readToPDFs )
 import ZMidi.IMA.Parameters
-import ZMidi.IMA.RNSWProf          ( toCSV, genHeader, toRNSWProf, toRNSWProfWithTS, toDoubles )
+import ZMidi.IMA.RNSWProf          ( toCSV, genHeader, toRNSWProf, toDoubles )
 
 import Data.Map.Strict             ( Map, fromList, toList, foldrWithKey, empty
                                    , insertWith, member, filterWithKey, mapWithKey )
@@ -83,12 +83,12 @@ readNSWPStoreGeneric f =
 
 -- | Processes a MidiFile, calculates the RNSWProf and writes it to a file
 -- as CSV 
-exportCSVProfs :: QBinSelection -> FilePath -> FilePath -> IO ()
-exportCSVProfs s o i =   readNSWPStoreGeneric i 
-                     >>= either (warning i) (BL.appendFile o) . (>>= toCSV s)
+exportCSVProfs :: FilePath -> FilePath -> IO ()
+exportCSVProfs o i =   readNSWPStoreGeneric i 
+                   >>= either (warning i) (BL.appendFile o) . (>>= toCSV)
     
-writeCSVHeader :: QBinSelection -> FilePath -> IO ()
-writeCSVHeader m out = writeFile out . genHeader $ m
+writeCSVHeader :: FilePath -> IO ()
+writeCSVHeader out = writeFile out genHeader 
 
 --------------------------------------------------------------------------------
 -- Reading / Writing JSON
@@ -121,7 +121,6 @@ train :: Int -> FilePath -> FilePath -> IO ()
 train b d o = 
 
   do let csv = "tmp.export.csv"
-         fit = "pdf.fit.json" 
          -- replace by CLI parameter
          rs  = "R-Scripts" </> "FitGaus.R"
 
@@ -135,11 +134,11 @@ train b d o =
      s <- foldrDir sumNSWProfs empty d >>= return . selectQBins b . selectTS
      
      -- export the profiles for the dataset given a bin selection
-     writeCSVHeader s csv >> mapDir_ (exportCSVProfs s csv) d
+     writeCSVHeader csv >> mapDir_ (exportCSVProfs csv) d
      
      -- Use R to fit a PDF to the meter profiles
      -- todo more..?
-     fit <- fitMeters csv s :: IO (Map TimeSig ToPDF)
+     fit <- sequenceA (mapWithKey (fitMeter rs csv) s) :: IO (Map TimeSig ToPDF)
      putStrLn "Fitted PDFs to meter profiles"
      
          -- convert the data into TimeSig dependent parameter sets
@@ -155,9 +154,6 @@ train b d o =
      BL.writeFile o . encode $ Parameters r tsps
      putStrLn ("written parameters to: " ++ o)
      -- cleanup files...                  
-
-fitMeters :: FilePath -> Map TimeSig [BarRat] -> IO (Map TimeSig ToPDF)
-fitMeters csv = sequenceA . mapWithKey (fitMeter csv)
 
 --------------------------------------------------------------------------------
 -- Matching
@@ -183,7 +179,7 @@ readMatchPutLn' prnt pars mGT fp =
      ima <- readNSWPStoreGeneric fp :: IO (Either String NSWPStore)
      case ima of
        Left  w -> warning fp w >> return Nothing 
-       Right x -> (f . matchNSWPStore' pars $ x) >>= return . Just
+       Right x -> (f . matchNSWPStore' pars . g $ x) >>= return . Just
 
 readMatchPutLn :: Print -> QBinSelection -> [IMAPDF] -> Rotations 
                -> Maybe [GTInfo] -> FilePath -> IO (Maybe ([(GTMR, PMatch)]))

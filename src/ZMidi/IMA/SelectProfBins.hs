@@ -25,7 +25,7 @@ import Data.List                      ( sort, sortBy )
 import Data.Foldable                  ( foldrM )
 import Data.Ord                       ( comparing, Down (..) )
 import qualified Data.Map.Strict as M ( map, lookup )
-import Data.Map.Strict                ( Map, toAscList, filterWithKey, toList
+import Data.Map.Strict                ( Map, toAscList, filterWithKey
                                       , findWithDefault, unionWith, insertWith )
 import Control.Arrow                  ( second )
 

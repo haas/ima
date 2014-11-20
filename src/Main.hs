@@ -141,9 +141,8 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
             (Train, Left  _) -> usageError arg "We can only train on a directory"
             (Train, Right d) -> train 8 d out
           
-            (CSV  , Left  f) -> s' >>= \s -> exportCSVProfs s out f
-            (CSV  , Right d) -> do s <- s'
-                                   writeCSVHeader s out >> mapDir_ (exportCSVProfs s out) d
+            (CSV  , Left  f) -> exportCSVProfs out f
+            (CSV  , Right d) -> writeCSVHeader out >> mapDir_ (exportCSVProfs out) d
        
             -- (Test , Left  f) -> do r <- r' ; p <- p' ; s <- s' ; pHeader
                                    -- readMatchPutLn PRot s p r g f >> return ()

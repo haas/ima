@@ -64,14 +64,6 @@ toTSParams n s f = map toTSParam . keys $ s
         toTSParam :: TimeSig -> TSParams
         toTSParam ts = let pdf = lkup f ts 
                        in TSParams ts (lkup s ts) pdf (toIMAPDF pdf) (lkup p ts)        
-  
--- toTSParams :: Map TimeSig Int -> [ToPDF] -> (TimeSig,[BarRat]) -> TSParams
--- toTSParams m pfs (ts, s) = 
-  -- let f = findByTS ts pfs 
-      -- p = toMeterPrior m
-  -- in  TSParams ts s f (toIMAPDF f) 
-      -- (lookupErr ("toTSParams: timeSig not found: " ++ show ts) p ts)
-
         
 toMeterPrior :: Map TimeSig Int -> Map TimeSig Double
 toMeterPrior m = let s = fromIntegral $ M.foldr (+) 0 m
