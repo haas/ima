@@ -11,7 +11,7 @@ import ZMidi.IMA.SelectProfBins ( QBinSelection )
 import ZMidi.IMA.Rotations      ( Rot (..), RPrior (..), Rotations (..)
                                 , normPriors, showRotations, stdRotations )
 import ZMidi.IMA.RNSWMatch      ( avgResult, evalMeter, meterFail )
-import ZMidi.IO.IMA             ( readMatchPutLn, Print (..), writeRots)
+import ZMidi.IO.IMA             ( Print (..), writeRots)
 import Data.Maybe               ( catMaybes )
 import GA                       ( Entity(..), GAConfig (..), evolveVerbose )
 import System.Random            ( Random (..), mkStdGen, getStdGen )
@@ -63,7 +63,7 @@ instance Entity Rotations Double (QBinSelection, [IMAPDF], FilePath) QBins IO wh
   mutation _pool par seed e = return . Just $ replaceRotations seed par e
 
   score (sel, pdfs, dirfp) e = 
-    do d <- mapDir (readMatchPutLn None sel pdfs e Nothing) dirfp 
+    do d <- undefined --  mapDir (readMatchPutLn None sel pdfs e Nothing) dirfp 
        let s = meterFail . avgResult . evalMeter . concat . catMaybes $ d
        s `seq` print s
        return (Just s)

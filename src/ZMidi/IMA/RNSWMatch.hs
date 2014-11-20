@@ -7,7 +7,7 @@ module ZMidi.IMA.RNSWMatch( PMatch (..)
                           , Prob (..)
                           , Result (..)
                           , meterFail
-                          , matchNSWPStore
+                          -- , matchNSWPStore
                           , matchNSWPStore'
                           , evalMeter
                           , avgResult

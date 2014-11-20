@@ -6,7 +6,7 @@ module ZMidi.IO.IMA ( readNSWPStoreGeneric
                     , Print (..)
                     , pHeader
                     , readMatchPutLn'
-                    , readMatchPutLn
+                    -- , readMatchPutLn
                     , trainRotPrior
                     , sumNSWProfs
                     , train
@@ -32,7 +32,7 @@ import ZMidi.IMA.GTInfo            ( GTInfo (..), GTMR (..) )
 import ZMidi.IMA.SelectProfBins    ( QBinSelection, sumNSWProf, filterBin', selectQBins )
 import ZMidi.IMA.Rotations         ( Rotations, stdRotations )
 import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
-                                   , matchNSWPStore, matchNSWPStore', pickMaxRotation, RotMaps
+                                   , matchNSWPStore', pickMaxRotation, RotMaps
                                    , avgResult, evalMeter, printGtPMatch
                                    , toRotations)
 import ZMidi.IMA.TimeSigSeg        ( TimedSeg (..) )
@@ -143,11 +143,11 @@ train b d o =
      
          -- convert the data into TimeSig dependent parameter sets
      let tsps = toTSParams n s fit 
-         ips  = map pPDF tsps -- TODO replace by TSParams
+         tmp  = Parameters stdRotations tsps
 
      -- estimate the best rotations based on which rotations predict
      -- the meter best on the corpus as a whole
-     r <- foldrDir (trainRotPrior s ips) (empty, empty) d  
+     r <- foldrDir (trainRotPrior tmp) (empty, empty) d  
             >>= return . toRotations
      
      -- wrap all trained information data in Parameters datatype
@@ -180,7 +180,7 @@ readMatchPutLn' prnt pars mGT fp =
      case ima of
        Left  w -> warning fp w >> return Nothing 
        Right x -> (f . matchNSWPStore' pars . g $ x) >>= return . Just
-
+{-
 readMatchPutLn :: Print -> QBinSelection -> [IMAPDF] -> Rotations 
                -> Maybe [GTInfo] -> FilePath -> IO (Maybe ([(GTMR, PMatch)]))
 readMatchPutLn prnt s ps r mGT fp = 
@@ -196,6 +196,7 @@ readMatchPutLn prnt s ps r mGT fp =
      case ima of
        Left  w -> warning fp w >> return Nothing 
        Right x -> (f . matchNSWPStore r s ps . g $ x) >>= return . Just
+-}
 
 printMatchLine ::  [(GTMR, PMatch)] -> IO [(GTMR, PMatch)]
 printMatchLine m = do putStrLn . intercalate "\n" . map printGtPMatch $ m 
@@ -204,11 +205,9 @@ printMatchLine m = do putStrLn . intercalate "\n" . map printGtPMatch $ m
 printMatchAgr ::  [(GTMR, PMatch)] -> IO ()
 printMatchAgr = print . avgResult . evalMeter
 
-trainRotPrior :: QBinSelection -> [IMAPDF] -> FilePath -> RotMaps -> IO RotMaps  
-trainRotPrior s ps fp m = 
-  do let r   = stdRotations -- This should be happening outside this function
-                            -- now it is calculated repeatedly
-         f x = pickMaxRotation (matchNSWPStore r s ps x) m
+trainRotPrior :: Parameters -> FilePath -> RotMaps -> IO RotMaps  
+trainRotPrior ps fp m = 
+  do let f x = pickMaxRotation (matchNSWPStore' ps x) m
      ima <- readNSWPStoreGeneric fp :: IO (Either String NSWPStore)
      either (\x -> warning fp x >> return m) return (ima >>= f)
 

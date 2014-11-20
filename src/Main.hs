@@ -173,8 +173,8 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
                                    >>= writeJSON out . selectQBins 8
             (SelBin,Left  _) -> usageError arg "We need a directory to select the heaviest bins"
 
-            (TrainRot,Right d) -> do p <- p' ; s <- s' 
-                                     r <- foldrDir (trainRotPrior s p) (empty, empty) d 
+            (TrainRot,Right d) -> do m <- m'
+                                     r <- foldrDir (trainRotPrior m) (empty, empty) d 
                                      writeRots out . toRotations $ r
             (TrainRot,Left  _) -> usageError arg "We need a directory to train the rotation priors"
             
