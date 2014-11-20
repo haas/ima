@@ -8,31 +8,26 @@ library(jsonlite)
 # the type of Gaussian to fit (see page 81 of
 # http://cran.r-project.org/web/packages/mclust/mclust.pdf)
 model <- "XXX" 
-# the number of variables considered. The data is ordered
-# from important to less important. The first bin will contain more
-# informative bins than 12th, etc. vars considers the number of bins
-# (starting at 1) to be considered.
-vars <- 8
 
 # fit all meters
-fitAll <- function (file,sel,out){
+fitAll <- function (file,meter,sel,out){
   a <- read.csv(file)               # read data
-  m <- unique(a$meter)              # all meters
+  #m <- unique(a$meter)              # all meters
   f <- as.data.frame(table(a$meter)) # Frequency of the different meters
   n <- sum(f$Freq)
   l <- list()                       # result list
-  for (i in m){
-    name <- toString(i)
-    dat  <- selMeter(a,name,sel)        # select the right portion of the data
-    print(name)
+  #for (i in m){
+  #name <- toString(i)
+  dat  <- selMeter(a,meter,sel)        # select the right portion of the data
+  #print(meter)
+  
+  # code the name of the meter such that it can be easy be parsed as json
+  m <- sapply(strsplit(meter, "/"),as.numeric)
+  p <- f$Freq[f$Var1==meter] / n
+  
+  # and add the meter as a pair
+  l <- c(fitMVPDF(dat),prior=p, meter=list(c(m[1,1],m[2,1])))
     
-    # code the name of the meter such that it can be easy be parsed as json
-    m <- sapply(strsplit(name, "/"),as.numeric)
-    p <- f$Freq[f$Var1==name] / n
-    
-    # and add the meter as a pair
-    l[[i]] <- c(fitMVPDF(dat),prior=p, meter=list(c(m[1,1],m[2,1])))
-  }
   
   # if an output file is provided print the json
   if(!missing(out)) {

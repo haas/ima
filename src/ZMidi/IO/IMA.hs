@@ -127,7 +127,7 @@ train b d o =
      -- Count the meters 
      m <- foldrDir countMeters empty d >>= return . M.filter (> minNrOfProfs)
      
-         -- selects the timesigs that are comply with required minimum of profs
+         -- selects the timesigs that comply with required minimum of profs
      let selectTS = filterWithKey (\y _ -> member y m)
      
      -- Calculate which profile bins have the heaviest spectral weights

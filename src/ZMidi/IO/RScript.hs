@@ -5,24 +5,32 @@ import System.Process
 import System.Exit          ( ExitCode (..) )
 import Control.Monad        ( when )
 
+import Data.Ratio           ( numerator, denominator, (%) )
+import Data.List            ( intercalate )
+
+import ZMidi.Score.Datatypes 
+
+
 -- main :: IO ()
 -- main = runRScript ("D:\\" </> "Haskell" </> "zmidi-basic" </> "R-Scripts" </> "FitGaus.R")
                   -- (".." </> ".." </> ".." </> "out.csv") 
                   -- ("test.json")
 
--- | Takes an R script to run, the input file, and the output file.
+-- | Takes an R script to run, and the function name to call
 -- N.B. this function assumes that "RScript" is on the path
-runRScript :: FilePath -> FilePath -> FilePath -> IO ()
-runRScript scr inp out = 
+runRScript :: FilePath -> String -> IO ()
+runRScript scr fcall = 
   do let rProc = (proc "Rscript" [ "--vanilla"
                -- , "--verbose"
                   , "-e"
                   , show ( "source('" ++ scr ++ "')")
                   , "-e" 
-                  , show ( "fitAll('"++ inp ++ "','" ++ out ++"')")
+                  -- , show ( "fitAll('"++ inp ++ "','"++ toRSelection p ++ out ++"')")
+                  , show ( fcall )
                   ] ) 
                     { -- capture the streams, not printing anything
                       std_out = CreatePipe 
+                      -- std_out = Inherit 
                       -- print possible errors to the std. out
                     , std_err = Inherit
                     }
@@ -35,3 +43,19 @@ runRScript scr inp out =
      x <- waitForProcess ph
      when (x /= ExitSuccess) (hPutStr stderr "RScript failed to exit normally")
           
+fitMeter :: FilePath -> TimeSig -> [BarRat] -> IO ()
+fitMeter csv ts s = 
+  do runRScript ("D:\\Haskell" </> "zmidi-basic" </> "R-Scripts" </> "FitGaus.R")
+                (toMeterFitCall csv ts s "out.json")
+     
+                             
+toMeterFitCall :: FilePath -> TimeSig -> [BarRat] -> FilePath -> String
+toMeterFitCall i t s o = 
+  "fitAll('"++ i ++ "',\""++ show t ++ "\"," ++ toRSelect s ++ ",'"++ o ++"')"
+         
+-- c("X1.4","X3.4","X0.1", "X2.3")         
+toRSelect :: [BarRat] -> String
+toRSelect b = "c(" ++ (intercalate "," . map toStr $ b) ++ ")" where
+
+  toStr :: BarRat -> String
+  toStr (BarRat r) = "\"X" ++ show (numerator r) ++ '.' : show (denominator r) ++ "\""
