@@ -25,8 +25,10 @@ import Text.Printf                    ( printf )
 
 data Parameters = Parameters { pRotations :: Rotations
                              , pTSParams  :: [TSParams]
-                             } deriving (Generic)
+                             } deriving (Generic, Ord, Eq)
                              
+instance Show Parameters where show = summary
+instance Read Parameters where readsPrec _ = undefined
 instance ToJSON Parameters
 instance FromJSON Parameters
                     
@@ -36,6 +38,15 @@ data TSParams = TSParams { pTimeSig    :: TimeSig
                          , pPDF        :: IMAPDF
                          , pTSPrior    :: Double
                          } deriving (Generic)
+                         
+instance Ord TSParams where
+  -- we don't really use this (needed for the GA), so compare by time sig prior
+  compare a b = compare (pTSPrior a) (pTSPrior b)
+  
+instance Eq TSParams where 
+  -- ingore the actual PDF, just comparing the PDF description is enough
+  (TSParams ta ba fa _ pa) == (TSParams tb bb fb _ pb) =  ta == tb && ba == bb
+                                                       && fa == fb && pa == pb
                          
 instance ToJSON TSParams where
   toJSON (TSParams ts s tpdf _ip p) = object [ "timeSig"   .= ts

@@ -21,9 +21,8 @@ import qualified Data.ByteString.Lazy as BL ( readFile )
 data ToPDF = ToPDF { mu        :: [ Double ]
                    , sigma     :: [[Double]]
                    , inv_sigma :: [[Double]]
-                  -- , prior     :: [ Double ] -- Singleton
                    , meter     :: (Int,Int)
-                   } deriving (Show, Generic)
+                   } deriving (Show, Generic, Eq)
 
 instance ToJSON ToPDF
 instance FromJSON ToPDF               

@@ -10,6 +10,7 @@ import ZMidi.Score.Quantise     ( QBins (..) )
 import ZMidi.IMA.SelectProfBins ( QBinSelection )
 import ZMidi.IMA.Rotations      ( Rot (..), RPrior (..), Rotations (..)
                                 , normPriors, showRotations, stdRotations )
+import ZMidi.IMA.Parameters
 import ZMidi.IMA.RNSWMatch      ( avgResult, evalMeter, meterFail )
 import ZMidi.IO.IMA             ( Print (..), writeRots)
 import Data.Maybe               ( catMaybes )
@@ -55,6 +56,24 @@ runGA qb sel pdfs out dir =
 -- GA instances
 --------------------------------------------------------------------------------
 
+newtype EvolvedBinsSelect = EBS Parameters deriving (Read, Show, Ord, Eq)
+
+newtype MinSize = MinSize Int
+newtype MaxSize = MaxSize Int
+
+instance Entity EvolvedBinsSelect Double FilePath (MinSize, MaxSize) IO where
+  
+  genRandom _pool seed = undefined
+
+  crossover _pool par seed a b = undefined
+
+  mutation _pool par seed e = undefined
+
+  score fp e = undefined
+
+  showGeneration gi (_,archive) = undefined
+  
+  
 instance Entity Rotations Double (QBinSelection, [IMAPDF], FilePath) QBins IO where
   genRandom _pool seed = return . normPriors . randBinPrior seed $ stdRotations 
 
