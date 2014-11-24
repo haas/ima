@@ -6,17 +6,27 @@ module ZMidi.IMA.GA ( Entity (..)
                     , runGA
                     ) where
 
+import ZMidi.Score.Datatypes    ( TimeSig )
 import ZMidi.Score.Quantise     ( QBins (..) )
-import ZMidi.IMA.SelectProfBins ( QBinSelection )
+import ZMidi.IMA.SelectProfBins ( QBinSelection, stdSelection )
 import ZMidi.IMA.Rotations      ( Rot (..), RPrior (..), Rotations (..)
                                 , normPriors, showRotations, stdRotations )
 import ZMidi.IMA.Parameters
 import ZMidi.IMA.RNSWMatch      ( avgResult, evalMeter, meterFail )
-import ZMidi.IO.IMA             ( Print (..), writeRots)
+import ZMidi.IO.IMA             ( Print (..), writeRots, readMatchPutLn
+                                , countMeters, writeCSVHeader, exportCSVProfs)
+import ZMidi.IO.RScript         ( fitMeter )
+import ZMidi.IMA.Constants
+
 import Data.Maybe               ( catMaybes )
+import Data.List                ( sort )
+import Data.Map                 ( Map, insert, elems, singleton, (!), empty
+                                , mapWithKey )
+import Data.Traversable         ( sequenceA )
+import qualified Data.Map as M  ( filter, map )
 import GA                       ( Entity(..), GAConfig (..), evolveVerbose )
-import System.Random            ( Random (..), mkStdGen, getStdGen )
-import ZMidi.IO.Common          ( mapDir )
+import System.Random            
+import ZMidi.IO.Common          ( mapDir, foldrDir, mapDir_ )
 import ZMidi.IMA.PDF            ( IMAPDF )
 import Control.Arrow            ( second )
 
@@ -52,27 +62,82 @@ runGA qb sel pdfs out dir =
      putStrLn $ "best entity (GA): \n" ++ (showRotations r)
      putStrLn $ "score: " ++ show s
 
+-- very similar to ZMidi.IO.IMA.train
+evolveQBinSel :: FilePath -> FilePath -> IO ()
+evolveQBinSel d o = 
+
+  do let csv = "tmp.GA.export.csv"
+         -- replace by CLI parameter
+         rs  = "R-Scripts//FitGaus.R"
+         -- TODO move config to Constants module
+         cfg = GAConfig 
+                 100 -- population size
+                 25  -- archive size (best entities to keep track of)
+                 120  -- maximum number of generations
+                 0.7 -- crossover rate (% of entities by crossover)
+                 0.2 -- mutation rate (% of entities by mutation)
+                 0.2 -- parameter for crossover (% of split points)
+                 0.2 -- parameter for mutation (% of replaced rotations)
+                 True -- whether or not to use checkpointing
+                 False -- don't rescore archive in each generation
+
+     g <- getStdGen
+
+     -- Count the meters 
+     n <- foldrDir countMeters empty d >>= return . M.filter (> minNrOfProfs)
+     
+     -- export the profiles for the dataset given a bin selection
+     writeCSVHeader csv >> mapDir_ (exportCSVProfs csv) d
+     
+
+     g <- getStdGen
+     -- Do the evolution!
+     -- Note: if either of the last two arguments is unused, just use () as a value
+     -- evolveVerbose :: StdGen -> GAConfig -> QBins 
+     --               -> (QBinSelection, [IMAPDF], FilePath)
+     es <- evolveVerbose g cfg (MinSize 3,MaxSize 12,n,csv) d
+     let (s,EBS p) = head es :: (Maybe Double, EvolvedQBS)
+     
+     -- TODO write pars to disk
+     
+     putStrLn $ "best entity (GA): \n" ++ (summary p)
+     putStrLn $ "score: " ++ show s
+     
+     
 --------------------------------------------------------------------------------
 -- GA instances
 --------------------------------------------------------------------------------
 
-newtype EvolvedBinsSelect = EBS Parameters deriving (Read, Show, Ord, Eq)
+newtype EvolvedQBS = EBS Parameters deriving (Read, Show, Ord, Eq)
 
-newtype MinSize = MinSize Int
-newtype MaxSize = MaxSize Int
 
-instance Entity EvolvedBinsSelect Double FilePath (MinSize, MaxSize) IO where
+instance Entity EvolvedQBS Double FilePath (MinSize, MaxSize, Map TimeSig Int, FilePath) IO where
   
-  genRandom _pool seed = undefined
+  genRandom (mn,mx,n,csv) seed =      
+       -- create random QBin selections based on a timesig map with meter counts
+    do let s = M.map (\_ -> randSelect (mn,mx) seed . stdSelection $ 24) n
+       -- Use R to fit a PDF to the meter profiles
+       fit <- sequenceA (mapWithKey (fitMeter "R-Scripts\\FitGaus.R" csv) s)
+       -- convert the data into TimeSig dependent parameter sets
+       return . EBS . Parameters stdRotations . toTSParams n s $ fit
 
   crossover _pool par seed a b = undefined
 
   mutation _pool par seed e = undefined
 
-  score fp e = undefined
+  score dirfp (EBS p) = 
+    do d <- mapDir (readMatchPutLn None p Nothing) dirfp 
+       let s = meterFail . avgResult . evalMeter . concat . catMaybes $ d
+       s `seq` print s
+       return (Just s)
 
   showGeneration gi (_,archive) = undefined
+
+
   
+--------------------------------------------------------------------------------
+-- Rotations
+--------------------------------------------------------------------------------
   
 instance Entity Rotations Double (QBinSelection, [IMAPDF], FilePath) QBins IO where
   genRandom _pool seed = return . normPriors . randBinPrior seed $ stdRotations 
@@ -106,13 +171,6 @@ randBinPrior s (Rotations d t) = Rotations (zipWith f d          b)
   where b = map toOneZero . randoms . mkStdGen $ s
         f x p = second (const p) x
 
--- | Randomly mixes two lists. The first argument is the seed, the second
--- argument is the (approximate) percentage of values from the second list
-mixList :: Int -> Float -> [a] -> [a] -> [a]
-mixList seed p a b = zipWith3 select (randBool seed p) a b
-  where select :: Bool -> a -> a -> a
-        select rand x y | rand      = x
-                        | otherwise = y
   
 mixRotations :: Int -> Float -> Rotations -> Rotations -> Rotations
 mixRotations seed p (Rotations da ta) (Rotations db tb) = 
@@ -135,6 +193,27 @@ toOneZero :: Fractional a => Bool -> a
 toOneZero True  = 1.0
 toOneZero False = 0.0
 
+--------------------------------------------------------------------------------
+-- General randomization functions
+--------------------------------------------------------------------------------
+
+
+newtype MinSize = MinSize Int
+newtype MaxSize = MaxSize Int
+
+randSelect :: Ord a => (MinSize, MaxSize) -> Int -> [a] -> [a]
+randSelect (MinSize mn, MaxSize mx) seed = sort . take s . fst . fisherYates g
+  where (s,g) = randomR (mn, mx) . mkStdGen $ seed
+        
+  
+-- | Randomly mixes two lists. The first argument is the seed, the second
+-- argument is the (approximate) percentage of values from the second list
+mixList :: Int -> Float -> [a] -> [a] -> [a]
+mixList seed p a b = zipWith3 select (randBool seed p) a b
+  where select :: Bool -> a -> a -> a
+        select rand x y | rand      = x
+                        | otherwise = y
+
 -- | Generates a random list of booleans. The first argument is
 -- the seed, the second argument is the (approximate) proportion
 -- of True values
@@ -144,6 +223,24 @@ randBool seed p = map toBool . randoms . mkStdGen $ seed
         
         toBool :: Int -> Bool 
         toBool s = s `mod` k == 0
+    
+ 
+-- | The Fisher-Yates shuffle algorithm. See for more info: 
+-- http://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle
+-- Copied from https://www.haskell.org/haskellwiki/Random_shuffle 
+fisherYates :: RandomGen g => g -> [a] -> ([a], g)
+fisherYates gen [] = ([], gen)
+fisherYates gen l = 
+  toElems $ foldl fisherYatesStep (initial (head l) gen) (numerate (tail l))
+  where
+    toElems (x, y) = (elems x, y)
+    numerate = zip [1..]
+    initial x gen = (singleton 0 x, gen)
+
+fisherYatesStep :: RandomGen g => (Map Int a, g) -> (Int, a) -> (Map Int a, g)
+fisherYatesStep (m, gen) (i, x) = ((insert j x . insert i (m ! j)) m, gen')
+  where
+    (j, gen') = randomR (0, i) gen
     
 -- mapWithRand :: Int -> (Int -> a -> b) -> Map k a -> Map k b
 -- mapWithRand seed f = snd . mapAccum apply (mkStdGen seed)

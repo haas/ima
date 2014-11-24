@@ -16,7 +16,8 @@ import ZMidi.IMA.NSWProf             ( NSWeight (..), normSWProfByBar, NSWProf
                                      , NSWPStore (..), getProf )
 import ZMidi.IMA.Analyse             ( toSWProfWithTS, SWMeterSeg )
 import ZMidi.IMA.TimeSigSeg          ( TimedSeg (..))
-import ZMidi.IMA.SelectProfBins      ( filterToList, filterToList', select, QBinSelection, getSel )
+import ZMidi.IMA.SelectProfBins      ( filterToList, filterToList', select
+                                     , QBinSelection, getSel, stdSelection )
 import ZMidi.IMA.Rotations           ( Rot (..) )
 import ZMidi.IMA.GTInfo              ( GTMR (..) )
 import ZMidi.IMA.Parameters          ( Parameters (..), TSParams (..) )
@@ -47,16 +48,13 @@ instance ToRecord RNSWProf where
 toDoubles :: RNSWProf -> [Double]
 toDoubles (RNSWProf t w) = map nsweight w
 
-cSVselection :: Int -> [BarRat]
-cSVselection d = map (\n -> BarRat (n % d)) $ [0 .. pred d] 
-
 -- | Top-level function that converts a 'QMidiFile' into CSV-writeable profiles
 toCSV :: NSWPStore -> Either String ByteString
 toCSV n = 
   let -- ignore rotation in this export (rotation is not annotated in MIDI data)
       f :: (GTMR, Map TimeSig NSWProf) -> Either String RNSWProf
       f (GTMR ts _, ps) = case M.lookup ts ps of
-           Just p -> Right . RNSWProf ts . filterToList' (cSVselection 24) 0 $ p
+           Just p -> Right . RNSWProf ts . filterToList' (stdSelection 24) 0 $ p
            _ -> Left ("toCSV: TimeSignature not found in NSWPStore: " ++ show ts)
   
   in (mapM f . nswps $ n) >>= return . encode
@@ -72,7 +70,7 @@ toRNSWProf p r = RNSWProf (pTimeSig p) . select p r
 -- | writes a CSV Header to a file 
 genHeader :: String
 genHeader = (++ "\n") . intercalate "," $ "meter" 
-          : (map printKey $ cSVselection 24)  where
+          : (map printKey $ stdSelection 24)  where
        
     printKey :: BarRat -> String
     printKey (BarRat br) = show (numerator br) ++ "." ++ show (denominator br)            

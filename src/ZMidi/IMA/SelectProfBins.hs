@@ -8,6 +8,7 @@ module ZMidi.IMA.SelectProfBins ( getSel
                                 , filterToList'
                                 , select
                                 , QBinSelection
+                                , stdSelection
                                 -- * Select QBins on avg weight
                                 , selectQBins
                                 , sumNSWProf                                
@@ -24,6 +25,7 @@ import ZMidi.IMA.Parameters           ( Parameters (..), TSParams (..), getParam
 import Data.List                      ( sort, sortBy )
 import Data.Foldable                  ( foldrM )
 import Data.Ord                       ( comparing, Down (..) )
+import Data.Ratio                     ( (%) )
 import qualified Data.Map.Strict as M ( map, lookup )
 import Data.Map.Strict                ( Map, toAscList, filterWithKey
                                       , findWithDefault, unionWith, insertWith )
@@ -91,6 +93,10 @@ filterToList' br r (NSWProf (_,p)) = map fnd br
           
           fnd k = findWithDefault (NSWeight 0) (rotate r k) p
 
+-- | Divide a bar into /x/ equal 'BarRat'ios
+stdSelection :: Int -> [BarRat]
+stdSelection d = map (\n -> BarRat (n % d)) $ [0 .. pred d] 
+          
 --------------------------------------------------------------------------------
 -- Create a QBinSelection based on the most heaviest bins
 --------------------------------------------------------------------------------

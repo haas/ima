@@ -38,7 +38,9 @@ data TSParams = TSParams { pTimeSig    :: TimeSig
                          , pPDF        :: IMAPDF
                          , pTSPrior    :: Double
                          } deriving (Generic)
-                         
+       
+instance Show TSParams where show = printTS
+instance Read TSParams where readsPrec _ = undefined
 instance Ord TSParams where
   -- we don't really use this (needed for the GA), so compare by time sig prior
   compare a b = compare (pTSPrior a) (pTSPrior b)
@@ -96,9 +98,9 @@ findParams p ts = find (\x -> pTimeSig x == ts) . pTSParams $ p
 
 -- | Prints a summary of a 'Parameters' type
 summary :: Parameters -> String
-summary = intercalate "\n" . map printTS . pTSParams where
+summary = intercalate "\n" . map printTS . pTSParams 
 
-  printTS :: TSParams -> String
-  printTS (TSParams ts b _ _ p) = 
-    show ts ++ ": " ++ printf "%.2f : " p ++ show (map barRat b)
+printTS :: TSParams -> String
+printTS (TSParams ts b _ _ p) = 
+  show ts ++ ": " ++ printf "%.2f : " p ++ show (map barRat b)
                         

@@ -9,6 +9,7 @@ module ZMidi.IO.IMA ( readNSWPStoreGeneric
                     , trainRotPrior
                     , sumNSWProfs
                     , train
+                    , countMeters
                     -- | * Printing
                     , printMatchLine
                     , printMatchAgr
@@ -153,6 +154,7 @@ train b d o =
      BL.writeFile o . encode $ Parameters r tsps
      putStrLn ("written parameters to: " ++ o)
      -- cleanup files...                  
+     
 
 --------------------------------------------------------------------------------
 -- Matching
