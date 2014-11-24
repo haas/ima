@@ -9,7 +9,6 @@ import ZMidi.Score.Quantise           ( QBins (..) )
 import ZMidi.IO.Common                ( mapDir_, mapDir, foldrDir, readQMidiScore )
 import ZMidi.IO.IMA                   
 import ZMidi.IMA.SelectProfBins       ( selectQBins )
-import ZMidi.IMA.Rotations            ( Rotations )
 import ZMidi.IMA.RNSWMatch            ( toRotations )
 import ZMidi.IMA.GTInfo               ( GTInfo, maybeReadGT )
 import ZMidi.IMA.PDF                  ( readPDFs )
@@ -144,9 +143,9 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
             (CSV  , Left  f) -> exportCSVProfs out f
             (CSV  , Right d) -> writeCSVHeader out >> mapDir_ (exportCSVProfs out) d
                 
-            (Test , Left  f) -> do m <- m' ; pHeader
+            (Test , Left  f) -> do m <- m' ; pHeader m
                                    readMatchPutLn PRot m g f >> return ()
-            (Test , Right d) -> do m <- m' ; pHeader
+            (Test , Right d) -> do m <- m' ; pHeader m
                                    x <-mapDir (readMatchPutLn PFile m g) d 
                                    printMatchAgr . concat . catMaybes $ x
             

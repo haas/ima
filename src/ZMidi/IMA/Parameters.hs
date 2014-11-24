@@ -5,9 +5,10 @@ module ZMidi.IMA.Parameters ( TSParams (..)
                             , toTSParams
                             , getParams
                             , hasParams
+                            , summary
                             ) where
 
-import ZMidi.Score.Datatypes          ( TimeSig (..), BarRat )
+import ZMidi.Score.Datatypes          ( TimeSig (..), BarRat (..) )
 -- import ZMidi.IMA.SelectProfBins
 import ZMidi.IMA.Rotations
 import ZMidi.IMA.PDF
@@ -18,8 +19,9 @@ import Control.Applicative
 import Control.Monad                  ( mzero )
 import Data.Map.Strict                ( Map, keys  )
 import qualified Data.Map.Strict as M ( map, foldr )
-import Data.List                      ( find )
+import Data.List                      ( find, intercalate )
 import Data.Maybe                     ( isJust )
+import Text.Printf                    ( printf )
 
 data Parameters = Parameters { pRotations :: Rotations
                              , pTSParams  :: [TSParams]
@@ -80,4 +82,12 @@ hasParams p = isJust . findParams p
 
 findParams :: Parameters -> TimeSig -> Maybe TSParams
 findParams p ts = find (\x -> pTimeSig x == ts) . pTSParams $ p
+
+-- | Prints a summary of a 'Parameters' type
+summary :: Parameters -> String
+summary = intercalate "\n" . map printTS . pTSParams where
+
+  printTS :: TSParams -> String
+  printTS (TSParams ts b _ _ p) = 
+    show ts ++ ": " ++ printf "%.2f : " p ++ show (map barRat b)
                         

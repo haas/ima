@@ -189,8 +189,10 @@ trainRotPrior ps fp m =
      ima <- readNSWPStoreGeneric fp :: IO (Either String NSWPStore)
      either (\x -> warning fp x >> return m) return (ima >>= f)
 
-pHeader :: IO ()
-pHeader = putStrLn "Annotated\tEstimated\tMatch\tLog-Prob\tAnnotated\tEstimated\tMatch\tRot-Prior\tFile"
+pHeader :: Parameters -> IO ()
+pHeader p = do putStrLn . summary $ p
+               putStr   "Annotated\tEstimated\tMatch\tLog-Prob\t"
+               putStrLn "Annotated\tEstimated\tMatch\tRot-Prior\tFile"
      
 --------------------------------------------------------------------------------
 -- QBin and Metre Selection
