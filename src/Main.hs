@@ -163,12 +163,12 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
             (GARot, Right d) -> do evolveQBinSel d out 
           
             (SelBin,Right d) -> foldrDir sumNSWProfs empty d 
-                                   >>= writeJSON out . selectQBins 8
+                                   >>= writeJSONMap out . selectQBins 8
             (SelBin,Left  _) -> usageError arg "We need a directory to select the heaviest bins"
 
             (TrainRot,Right d) -> do m <- m'
                                      r <- foldrDir (trainRotPrior m) (empty, empty) d 
-                                     writeRots out . toRotations $ r
+                                     writeJSON out . toRotations $ r
             (TrainRot,Left  _) -> usageError arg "We need a directory to train the rotation priors"
             
           stopGlobalPool -- required for using parallel-IO

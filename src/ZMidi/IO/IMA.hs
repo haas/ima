@@ -19,7 +19,7 @@ module ZMidi.IO.IMA ( readNSWPStoreGeneric
                     , writeJSON
                     , readJSON
                     , readJSONMap
-                    , writeRots
+                    , writeJSONMap
                     ) where
 
 import ZMidi.Score
@@ -94,8 +94,8 @@ writeCSVHeader out = writeFile out genHeader
 -- Reading / Writing JSON
 --------------------------------------------------------------------------------
      
-writeJSON :: ToJSON a => FilePath -> Map TimeSig a -> IO ()
-writeJSON fp = BL.writeFile fp . encode . toList 
+writeJSONMap :: ToJSON a => FilePath -> Map TimeSig a -> IO ()
+writeJSONMap fp = writeJSON fp . toList 
 
 readJSONMap :: FromJSON a => FilePath -> IO (Map TimeSig a)
 readJSONMap fp = do mr <- BL.readFile fp >>= return . decode
@@ -104,8 +104,8 @@ readJSONMap fp = do mr <- BL.readFile fp >>= return . decode
                                     return . fromList $ r 
                       Nothing -> error "readJSONMap: cannot parse JSON"  
 
-writeRots :: FilePath -> Rotations -> IO()
-writeRots fp = BL.writeFile fp . encode 
+writeJSON :: ToJSON a => FilePath -> a -> IO()
+writeJSON fp = BL.writeFile fp . encode 
 
 readJSON :: FromJSON a => FilePath -> IO a
 readJSON fp = BL.readFile fp >>=

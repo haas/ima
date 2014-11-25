@@ -31,10 +31,11 @@ runRScript scr fcall =
                   , show ( fcall )
                   ] ) 
                     { -- capture the streams, not printing anything
-                      -- std_out = CreatePipe 
-                      std_out = Inherit 
+                      std_out = CreatePipe 
+                      -- std_out = Inherit 
                       -- print possible errors to the std. out
-                    , std_err = Inherit
+                    , std_err = CreatePipe
+                    -- , std_err = Inherit
                     }
   
      -- hdl <- openFile "myLog.txt" WriteMode

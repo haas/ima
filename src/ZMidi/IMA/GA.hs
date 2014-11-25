@@ -17,7 +17,7 @@ import ZMidi.IMA.Parameters
 import ZMidi.IMA.RNSWMatch      ( avgResult, evalMeter, meterFail )
 import ZMidi.IMA.PDF            ( toIMAPDF )
 import ZMidi.IMA.Constants
-import ZMidi.IO.IMA             ( Print (..), writeRots, readMatchPutLn
+import ZMidi.IO.IMA             ( Print (..), writeJSON, readMatchPutLn
                                 , countMeters, writeCSVHeader, exportCSVProfs)
 import ZMidi.IO.RScript         ( fitMeter )
 
@@ -33,7 +33,7 @@ import ZMidi.IO.Common          ( mapDir, foldrDir, mapDir_ )
 import ZMidi.IMA.PDF            ( IMAPDF )
 import Control.Arrow            ( second )
 import Control.Monad            ( when )
-
+import Control.Concurrent.ParallelIO  ( parallel )
 --------------------------------------------------------------------------------
 -- GA configuration
 --------------------------------------------------------------------------------
@@ -75,9 +75,9 @@ evolveQBinSel d o =
          rs  = "R-Scripts//FitGaus.R"
          -- TODO move config to Constants module
          cfg = GAConfig 
-                 100 -- population size
-                 25  -- archive size (best entities to keep track of)
-                 120  -- maximum number of generations
+                 80  -- population size
+                 40  -- archive size (best entities to keep track of)
+                 50  -- maximum number of generations
                  0.7 -- crossover rate (% of entities by crossover)
                  0.2 -- mutation rate (% of entities by mutation)
                  0.2 -- parameter for crossover (% of split points)
@@ -91,18 +91,16 @@ evolveQBinSel d o =
      n <- foldrDir countMeters empty d >>= return . M.filter (> minNrOfProfs)
      
      -- export the profiles for the dataset given a bin selection
-     writeCSVHeader csv >> mapDir_ (exportCSVProfs csv) d
+     -- writeCSVHeader csv >> mapDir_ (exportCSVProfs csv) d
      
 
      g <- getStdGen
-     -- Do the evolution!
-     -- Note: if either of the last two arguments is unused, just use () as a value
-     -- evolveVerbose :: StdGen -> GAConfig -> QBins 
-     --               -> (QBinSelection, [IMAPDF], FilePath)
+     
      es <- evolveVerbose g cfg (MinSize 3,MaxSize 12,n,csv) d
      let (s,EBS p) = head es :: (Maybe Double, EvolvedQBS)
      
      -- TODO write pars to disk
+     writeJSON o p
      
      putStrLn $ "best entity (GA): \n" ++ (summary p)
      putStrLn $ "score: " ++ show s
@@ -138,7 +136,10 @@ instance Entity EvolvedQBS Double FilePath (MinSize, MaxSize, Map TimeSig Int, F
        s `seq` print s
        return (Just s)
 
-  showGeneration gi (_,archive) = undefined
+  showGeneration gi (_,archive) = 
+    let (Just fitness, EBS e) = head archive
+    in  "best entity (gen. "  ++ show gi ++ "): " ++ (summary e) 
+                              ++ "\n[fitness: " ++ show fitness ++ "]"
 
   
 -- Creates a crossover of two QBinSelections  
@@ -148,7 +149,7 @@ crossQBS (mn,mx,_,csv) sd a b = do p <- crossTSP (getTSParams a) (getTSParams b)
                                    return . Just . EBS $ Parameters noRotations p
 
   where crossTSP :: [TSParams] -> [TSParams] -> IO [TSParams]
-        crossTSP x y = sequence $ zipWith doCross x y
+        crossTSP x y = parallel $ zipWith doCross x y
 
         doCross :: TSParams -> TSParams -> IO TSParams
         doCross p q = 
@@ -161,7 +162,7 @@ crossQBS (mn,mx,_,csv) sd a b = do p <- crossTSP (getTSParams a) (getTSParams b)
 
 mutQBS :: (MinSize, MaxSize, Map TimeSig Int, FilePath) -> Float -> Int 
          -> EvolvedQBS -> IO (Maybe EvolvedQBS)
-mutQBS (_,_,_,csv) p sd a =   (mapM mutTSP . getTSParams $ a)
+mutQBS (_,_,_,csv) p sd a =   (parallel . map mutTSP . getTSParams $ a)
                             >>= return . Just . EBS . Parameters noRotations 
 
     where mutTSP :: TSParams -> IO TSParams
