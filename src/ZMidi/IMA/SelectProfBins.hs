@@ -21,6 +21,7 @@ import ZMidi.IMA.NSWProf
 import ZMidi.IMA.Rotations            ( Rot (..), rotate )
 import ZMidi.IMA.GTInfo               ( GTMR (..) )
 import ZMidi.IMA.Parameters           ( Parameters (..), TSParams (..), getParams )
+import ZMidi.IMA.Constants            ( normAlpha )
 
 import Data.List                      ( sort, sortBy )
 import Data.Foldable                  ( foldrM )
@@ -74,7 +75,7 @@ filterToList r s ts (NSWProf (_,p)) = map fnd
           
           -- TODO: unify the alpha parameter!
           
-          fnd k = findWithDefault (NSWeight 0) (rotate r k) p
+          fnd k = findWithDefault (NSWeight . log $ normAlpha) (rotate r k) p
 
 -- Given a selection, time signature selects the selected bins from a 'NSWProf'
 -- and returns them in a list. If the selected bin is not present in the 
@@ -91,7 +92,7 @@ filterToList' br r (NSWProf (_,p)) = map fnd br
           
           -- TODO: unify the alpha parameter!
           
-          fnd k = findWithDefault (NSWeight 0) (rotate r k) p
+          fnd k = findWithDefault (NSWeight . log $ normAlpha) (rotate r k) p
 
 -- | Divide a bar into /x/ equal 'BarRat'ios
 stdSelection :: Int -> [BarRat]

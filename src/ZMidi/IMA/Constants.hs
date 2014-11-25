@@ -24,3 +24,5 @@ minNrOfProfs :: Int
 minNrOfProfs = 40
                    
 -- TODO set alpha parameter here
+normAlpha :: Double
+normAlpha = 1.0

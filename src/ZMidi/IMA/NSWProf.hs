@@ -21,6 +21,7 @@ import IMA.InnerMetricalAnalysis      ( SWeight )
 import ZMidi.Score
 import ZMidi.IMA.Internal  
 import ZMidi.IMA.GTInfo
+import ZMidi.IMA.Constants            ( normAlpha )
 
 import Data.List                      ( intercalate, find )
 import Data.Ratio                     ( numerator, denominator )
@@ -105,11 +106,11 @@ normSWProfByBar (SWProf (nob, wp)) =
       
       -- Apply Laplacian / additive smoothing to prevent bins with 0
       -- see: http://en.wikipedia.org/wiki/Additive_smoothing
-      alpha = 1 :: NSWeight 
+      --alpha = 1 :: NSWeight 
       
       f :: SWeight -> NSWeight
-      -- f 0 = log  alpha
-      f x = log ((fromIntegral x / d) + alpha)
+      f 0 = NSWeight . log $ normAlpha
+      f x = log ((fromIntegral x / d) + NSWeight normAlpha)
       
   in NSWProf (nob, M.map f wp)
 

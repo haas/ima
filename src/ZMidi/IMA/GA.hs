@@ -39,7 +39,7 @@ import Control.Concurrent.ParallelIO  ( parallel )
 evolveQBinSel :: FilePath -> FilePath -> IO ()
 evolveQBinSel d o = 
 
-  do let csv = "tmp.GA.export.csv"
+  do let csv = "tmp.GA.export.2.csv"
          -- replace by CLI parameter
          rs  = "R-Scripts//FitGaus.R"
          ff  = "evolve.final.fit.json"
@@ -62,7 +62,7 @@ evolveQBinSel d o =
      
      -- export the profiles for the dataset given a bin selection
      x <- doesFileExist $ csv 
-     when x (writeCSVHeader csv >> mapDir_ (exportCSVProfs csv) d)
+     when (not x) (writeCSVHeader csv >> mapDir_ (exportCSVProfs csv) d)
      
      es <- evolveVerbose g cfg (MinSize 4,MaxSize 10,keys n) (d,csv)
      let (s,EBS p) = head es :: (Maybe Double, EvolvedQBS)
@@ -124,10 +124,10 @@ instance Entity EvolvedQBS Double (FilePath, FilePath) (MinSize, MaxSize, [TimeS
     
   score (dir,csv) e =     
       do p <- toParameters e
-         d <- mapDir (readMatchPutLn PFile p Nothing) dir 
+         d <- mapDir (readMatchPutLn None p Nothing) dir 
          let s = meterFail . avgResult . evalMeter . concat . catMaybes $ d
          s `seq` print s
-         putStrLn (summary p)
+         -- putStrLn (summary p)
          return (Just s)
   
     where toParameters :: EvolvedQBS -> IO Parameters
