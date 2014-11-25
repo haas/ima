@@ -21,7 +21,7 @@ import ZMidi.IO.IMA             ( Print (..), writeRots, readMatchPutLn
 import ZMidi.IO.RScript         ( fitMeter )
 
 import Data.Maybe               ( catMaybes )
-import Data.List                ( sort, nub )
+import Data.List                ( sort, nub, genericLength )
 import Data.Map                 ( Map, insert, elems, singleton, (!), empty
                                 , mapWithKey )
 import Data.Traversable         ( sequenceA )
@@ -154,8 +154,7 @@ crossQBS (mn,mx,n,csv) sd a b = do p <- crossTSP (getTSParams a) (getTSParams b)
         doCross a b = 
           do when (pTimeSig a /= pTimeSig b) (error "doCross: Timesig mismatch")
              let ts = pTimeSig a
-                 s  = sort . randSelect (mn,mx) sd 
-                    $ nub (pQBinSelect a ++ pQBinSelect b)
+                 s  = randSelect (mn,mx) sd $ nub (pQBinSelect a++pQBinSelect b)
              fit <- fitMeter "R-Scripts\\FitGaus.R" csv ts s
              return $ TSParams ts s fit (toIMAPDF fit) (pTSPrior a)
 
@@ -164,8 +163,7 @@ crossQBS (mn,mx,n,csv) sd a b = do p <- crossTSP (getTSParams a) (getTSParams b)
 
   
   
-dropPerc :: Float -> [a] -> [a]
-dropPerc = undefined
+
   
 --------------------------------------------------------------------------------
 -- Rotations
@@ -234,8 +232,9 @@ newtype MinSize = MinSize Int
 newtype MaxSize = MaxSize Int
 
 randSelect :: Ord a => (MinSize, MaxSize) -> Int -> [a] -> [a]
-randSelect (MinSize mn, MaxSize mx) seed = sort . take s . fst . fisherYates g
-  where (s,g) = randomR (mn, mx) . mkStdGen $ seed
+randSelect (MinSize mn, MaxSize mx) seed = takeRand s2 n
+  where (n,g) = randomR (mn, mx) . mkStdGen $ seed
+        s2    = fst . random $ g
         
   
 -- | Randomly mixes two lists. The first argument is the seed, the second
@@ -256,6 +255,14 @@ randBool seed p = map toBool . randoms . mkStdGen $ seed
         toBool :: Int -> Bool 
         toBool s = s `mod` k == 0
     
+-- | takes a random portion of the elements, first argument is the seed
+takeRandPerc :: Ord a => Int -> Float -> [a] -> [a]
+takeRandPerc seed p l = let n = round $ genericLength l * p 
+                        in takeRand seed n l
+ 
+-- | takes a n random elements, first argument is the seed
+takeRand :: Ord a => Int -> Int -> [a] -> [a]
+takeRand seed n = sort . take n . fst . fisherYates (mkStdGen seed) 
  
 -- | The Fisher-Yates shuffle algorithm. See for more info: 
 -- http://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle
