@@ -9,6 +9,7 @@ module ZMidi.IMA.Rotations ( -- * Rotations
                            , toMeterKind
                            , getRot
                            , stdRotations
+                           , noRotations
                            -- , timeSigRots
                            , normPriors
                            , rotate
@@ -64,6 +65,8 @@ toMeterKind ts = case ts of
 stdRotations ::  Rotations
 stdRotations = normPriors $ Rotations (genRots 8) (genRots 6)
 
+noRotations :: Rotations 
+noRotations = let one = [(Rot (0 % 1), RPrior 1.0)] in  Rotations one one
 
 genRots :: Int -> [(Rot, RPrior)]
 genRots d = reverse . map toRotPr $ [0 .. pred d] where

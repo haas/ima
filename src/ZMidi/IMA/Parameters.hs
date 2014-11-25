@@ -85,7 +85,9 @@ toTSParams n s f = map toTSParam . keys $ s
 toMeterPrior :: Map TimeSig Int -> Map TimeSig Double
 toMeterPrior m = let s = fromIntegral $ M.foldr (+) 0 m
                  in M.map ((/s) . fromIntegral) m
-                 
+   
+-- toTSParam :: TimeSig -> [BarRat] -> 
+   
 getParams :: Parameters -> TimeSig -> TSParams
 getParams p ts = maybe (error ("getParams: can't find timesig: " ++ show ts)) id
                . findParams p $ ts

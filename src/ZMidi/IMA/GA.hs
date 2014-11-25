@@ -10,16 +10,18 @@ import ZMidi.Score.Datatypes    ( TimeSig )
 import ZMidi.Score.Quantise     ( QBins (..) )
 import ZMidi.IMA.SelectProfBins ( QBinSelection, stdSelection )
 import ZMidi.IMA.Rotations      ( Rot (..), RPrior (..), Rotations (..)
-                                , normPriors, showRotations, stdRotations )
+                                , normPriors, showRotations, stdRotations
+                                , noRotations )
 import ZMidi.IMA.Parameters
 import ZMidi.IMA.RNSWMatch      ( avgResult, evalMeter, meterFail )
+import ZMidi.IMA.PDF            ( toIMAPDF )
+import ZMidi.IMA.Constants
 import ZMidi.IO.IMA             ( Print (..), writeRots, readMatchPutLn
                                 , countMeters, writeCSVHeader, exportCSVProfs)
 import ZMidi.IO.RScript         ( fitMeter )
-import ZMidi.IMA.Constants
 
 import Data.Maybe               ( catMaybes )
-import Data.List                ( sort )
+import Data.List                ( sort, nub )
 import Data.Map                 ( Map, insert, elems, singleton, (!), empty
                                 , mapWithKey )
 import Data.Traversable         ( sequenceA )
@@ -29,6 +31,7 @@ import System.Random
 import ZMidi.IO.Common          ( mapDir, foldrDir, mapDir_ )
 import ZMidi.IMA.PDF            ( IMAPDF )
 import Control.Arrow            ( second )
+import Control.Monad            ( when )
 
 --------------------------------------------------------------------------------
 -- GA configuration
@@ -110,6 +113,9 @@ evolveQBinSel d o =
 
 newtype EvolvedQBS = EBS Parameters deriving (Read, Show, Ord, Eq)
 
+-- getQBins :: EvolvedQBS -> []
+getTSParams :: EvolvedQBS -> [TSParams]
+getTSParams (EBS p) = pTSParams p
 
 instance Entity EvolvedQBS Double FilePath (MinSize, MaxSize, Map TimeSig Int, FilePath) IO where
   
@@ -119,9 +125,10 @@ instance Entity EvolvedQBS Double FilePath (MinSize, MaxSize, Map TimeSig Int, F
        -- Use R to fit a PDF to the meter profiles
        fit <- sequenceA (mapWithKey (fitMeter "R-Scripts\\FitGaus.R" csv) s)
        -- convert the data into TimeSig dependent parameter sets
-       return . EBS . Parameters stdRotations . toTSParams n s $ fit
+       return . EBS . Parameters noRotations . toTSParams n s $ fit
 
-  crossover _pool par seed a b = undefined
+  crossover pool _par seed a b = crossQBS pool seed a b
+    
 
   mutation _pool par seed e = undefined
 
@@ -133,7 +140,32 @@ instance Entity EvolvedQBS Double FilePath (MinSize, MaxSize, Map TimeSig Int, F
 
   showGeneration gi (_,archive) = undefined
 
+  
+-- Creates a crossover of two QBinSelections  
+crossQBS :: (MinSize, MaxSize, Map TimeSig Int, FilePath) -> Int 
+         -> EvolvedQBS -> EvolvedQBS -> IO (Maybe EvolvedQBS)
+crossQBS (mn,mx,n,csv) sd a b = do p <- crossTSP (getTSParams a) (getTSParams b)
+                                   return . Just . EBS $ Parameters noRotations p
 
+  where crossTSP :: [TSParams] -> [TSParams] -> IO [TSParams]
+        crossTSP a b = sequence $ zipWith doCross a b
+
+        doCross :: TSParams -> TSParams -> IO TSParams
+        doCross a b = 
+          do when (pTimeSig a /= pTimeSig b) (error "doCross: Timesig mismatch")
+             let ts = pTimeSig a
+                 s  = sort . randSelect (mn,mx) sd 
+                    $ nub (pQBinSelect a ++ pQBinSelect b)
+             fit <- fitMeter "R-Scripts\\FitGaus.R" csv ts s
+             return $ TSParams ts s fit (toIMAPDF fit) (pTSPrior a)
+
+
+
+
+  
+  
+dropPerc :: Float -> [a] -> [a]
+dropPerc = undefined
   
 --------------------------------------------------------------------------------
 -- Rotations
