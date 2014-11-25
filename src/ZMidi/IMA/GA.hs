@@ -3,7 +3,8 @@
 {-# LANGUAGE FlexibleInstances           #-}
 {-# LANGUAGE TypeSynonymInstances        #-}
 module ZMidi.IMA.GA ( Entity (..)
-                    , runGA
+                    -- , runGA
+                    , evolveQBinSel
                     ) where
 
 import ZMidi.Score.Datatypes    ( TimeSig )
@@ -36,7 +37,7 @@ import Control.Monad            ( when )
 --------------------------------------------------------------------------------
 -- GA configuration
 --------------------------------------------------------------------------------
-
+{-
 runGA :: QBins -> QBinSelection -> [IMAPDF] -> FilePath -> FilePath -> IO ()
 runGA qb sel pdfs out dir = 
   do let cfg = GAConfig 
@@ -64,7 +65,7 @@ runGA qb sel pdfs out dir =
      
      putStrLn $ "best entity (GA): \n" ++ (showRotations r)
      putStrLn $ "score: " ++ show s
-
+-}
 -- very similar to ZMidi.IO.IMA.train
 evolveQBinSel :: FilePath -> FilePath -> IO ()
 evolveQBinSel d o = 
@@ -127,10 +128,9 @@ instance Entity EvolvedQBS Double FilePath (MinSize, MaxSize, Map TimeSig Int, F
        -- convert the data into TimeSig dependent parameter sets
        return . EBS . Parameters noRotations . toTSParams n s $ fit
 
-  crossover pool _par seed a b = crossQBS pool seed a b
-    
+  crossover pool _par seed a b = crossQBS pool seed a b 
 
-  mutation _pool par seed e = undefined
+  mutation pool par seed e = mutQBS pool par seed e
 
   score dirfp (EBS p) = 
     do d <- mapDir (readMatchPutLn None p Nothing) dirfp 
@@ -144,31 +144,42 @@ instance Entity EvolvedQBS Double FilePath (MinSize, MaxSize, Map TimeSig Int, F
 -- Creates a crossover of two QBinSelections  
 crossQBS :: (MinSize, MaxSize, Map TimeSig Int, FilePath) -> Int 
          -> EvolvedQBS -> EvolvedQBS -> IO (Maybe EvolvedQBS)
-crossQBS (mn,mx,n,csv) sd a b = do p <- crossTSP (getTSParams a) (getTSParams b)
+crossQBS (mn,mx,_,csv) sd a b = do p <- crossTSP (getTSParams a) (getTSParams b)
                                    return . Just . EBS $ Parameters noRotations p
 
   where crossTSP :: [TSParams] -> [TSParams] -> IO [TSParams]
-        crossTSP a b = sequence $ zipWith doCross a b
+        crossTSP x y = sequence $ zipWith doCross x y
 
         doCross :: TSParams -> TSParams -> IO TSParams
-        doCross a b = 
-          do when (pTimeSig a /= pTimeSig b) (error "doCross: Timesig mismatch")
-             let ts = pTimeSig a
-                 s  = randSelect (mn,mx) sd $ nub (pQBinSelect a++pQBinSelect b)
+        doCross p q = 
+          do when (pTimeSig p /= pTimeSig q) (error "doCross: Timesig mismatch")
+             let ts = pTimeSig p
+                 s  = randSelect (mn,mx) sd $ nub (pQBinSelect p++pQBinSelect q)
              fit <- fitMeter "R-Scripts\\FitGaus.R" csv ts s
-             return $ TSParams ts s fit (toIMAPDF fit) (pTSPrior a)
+             return $ TSParams ts s fit (toIMAPDF fit) (pTSPrior p)
 
 
+mutQBS :: (MinSize, MaxSize, Map TimeSig Int, FilePath) -> Float -> Int 
+         -> EvolvedQBS -> IO (Maybe EvolvedQBS)
+mutQBS (_,_,_,csv) p sd a =   (mapM mutTSP . getTSParams $ a)
+                            >>= return . Just . EBS . Parameters noRotations 
 
-
-  
-  
+    where mutTSP :: TSParams -> IO TSParams
+          mutTSP (TSParams ts x _ _ pr) = 
+            do let (s1:s2:_) = randoms . mkStdGen $ sd
+                   l = length x
+                   n = round (fromIntegral l * p)
+                   a = takeRand s1 n . stdSelection $ 24
+                   s = randSelect (MinSize (l-n), MaxSize (l+n)) s2 
+                     . nub $ (x ++ a)
+               fit <- fitMeter "R-Scripts\\FitGaus.R" csv ts s
+               return $ TSParams ts s fit (toIMAPDF fit) pr
 
   
 --------------------------------------------------------------------------------
 -- Rotations
 --------------------------------------------------------------------------------
-  
+ {- 
 instance Entity Rotations Double (QBinSelection, [IMAPDF], FilePath) QBins IO where
   genRandom _pool seed = return . normPriors . randBinPrior seed $ stdRotations 
 
@@ -222,7 +233,7 @@ replaceRotations seed p (Rotations d t) =
 toOneZero :: Fractional a => Bool -> a
 toOneZero True  = 1.0
 toOneZero False = 0.0
-
+-}
 --------------------------------------------------------------------------------
 -- General randomization functions
 --------------------------------------------------------------------------------
@@ -235,8 +246,9 @@ randSelect :: Ord a => (MinSize, MaxSize) -> Int -> [a] -> [a]
 randSelect (MinSize mn, MaxSize mx) seed = takeRand s2 n
   where (n,g) = randomR (mn, mx) . mkStdGen $ seed
         s2    = fst . random $ g
-        
-  
+    
+
+    
 -- | Randomly mixes two lists. The first argument is the seed, the second
 -- argument is the (approximate) percentage of values from the second list
 mixList :: Int -> Float -> [a] -> [a] -> [a]
@@ -280,9 +292,3 @@ fisherYatesStep :: RandomGen g => (Map Int a, g) -> (Int, a) -> (Map Int a, g)
 fisherYatesStep (m, gen) (i, x) = ((insert j x . insert i (m ! j)) m, gen')
   where
     (j, gen') = randomR (0, i) gen
-    
--- mapWithRand :: Int -> (Int -> a -> b) -> Map k a -> Map k b
--- mapWithRand seed f = snd . mapAccum apply (mkStdGen seed)
-
-  -- where -- apply :: RandomGen g => g -> a -> (g, b)
-        -- apply g x = let (r, g') = random g in (g', f r x)

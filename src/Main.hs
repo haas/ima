@@ -12,7 +12,7 @@ import ZMidi.IMA.SelectProfBins       ( selectQBins )
 import ZMidi.IMA.RNSWMatch            ( toRotations )
 import ZMidi.IMA.GTInfo               ( GTInfo, maybeReadGT )
 import ZMidi.IMA.PDF                  ( readPDFs )
-import ZMidi.IMA.GA                   ( runGA )
+import ZMidi.IMA.GA                   ( evolveQBinSel )
 import ZMidi.IMA.Parameters           ( Parameters )
 import Data.Map.Strict                ( Map, empty )
 import Control.Concurrent.ParallelIO  ( stopGlobalPool )
@@ -160,8 +160,7 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
             (Prof , Right _) -> usageError arg "We can only profile a file" 
             
             (GARot, Left  _) -> usageError arg "We can only evolve on a directory"
-            (GARot, Right d) -> do p <- p' ; s <- s' 
-                                   runGA (QBins 12) s p out d  
+            (GARot, Right d) -> do evolveQBinSel d out 
           
             (SelBin,Right d) -> foldrDir sumNSWProfs empty d 
                                    >>= writeJSON out . selectQBins 8
