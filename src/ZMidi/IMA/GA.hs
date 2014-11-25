@@ -8,11 +8,8 @@ module ZMidi.IMA.GA ( Entity (..)
                     ) where
 
 import ZMidi.Score.Datatypes    ( TimeSig, BarRat (..) )
-import ZMidi.Score.Quantise     ( QBins (..) )
-import ZMidi.IMA.SelectProfBins ( QBinSelection, stdSelection )
-import ZMidi.IMA.Rotations      ( Rot (..), RPrior (..), Rotations (..)
-                                , normPriors, showRotations, stdRotations
-                                , noRotations )
+import ZMidi.IMA.SelectProfBins ( stdSelection )
+import ZMidi.IMA.Rotations      ( stdRotations, noRotations )
 import ZMidi.IMA.Parameters
 import ZMidi.IMA.RNSWMatch      ( avgResult, evalMeter, meterFail, toRotations )
 import ZMidi.IMA.PDF            ( toIMAPDF )
@@ -27,46 +24,17 @@ import Data.List                ( sort, nub, genericLength, intercalate )
 import Data.Map                 ( Map, insert, elems, singleton, (!), empty
                                 , mapWithKey, keys, fromList )
 import Data.Traversable         ( sequenceA )
-import qualified Data.Map as M  ( filter, map )
+import qualified Data.Map as M  ( filter )
 import GA                       ( Entity(..), GAConfig (..), evolveVerbose )
 import System.Random            
+import System.Directory         ( doesFileExist )
 import ZMidi.IO.Common          ( mapDir, foldrDir, mapDir_ )
-import ZMidi.IMA.PDF            ( IMAPDF )
-import Control.Arrow            ( second )
 import Control.Monad            ( when )
 import Control.Concurrent.ParallelIO  ( parallel )
 --------------------------------------------------------------------------------
 -- GA configuration
 --------------------------------------------------------------------------------
-{-
-runGA :: QBins -> QBinSelection -> [IMAPDF] -> FilePath -> FilePath -> IO ()
-runGA qb sel pdfs out dir = 
-  do let cfg = GAConfig 
-                 100 -- population size
-                 25  -- archive size (best entities to keep track of)
-                 120  -- maximum number of generations
-                 0.7 -- crossover rate (% of entities by crossover)
-                 0.2 -- mutation rate (% of entities by mutation)
-                 0.2 -- parameter for crossover (% of split points)
-                 0.2 -- parameter for mutation (% of replaced rotations)
-                 True -- whether or not to use checkpointing
-                 False -- don't rescore archive in each generation
 
-         -- g = mkStdGen 0 -- random generator
-
-     g <- getStdGen
-     -- Do the evolution!
-     -- Note: if either of the last two arguments is unused, just use () as a value
-     -- evolveVerbose :: StdGen -> GAConfig -> QBins 
-     --               -> (QBinSelection, [IMAPDF], FilePath)
-     es <- evolveVerbose g cfg qb (sel,pdfs, dir)
-     let (s,r) = head es :: (Maybe Double, Rotations)
-     
-     writeRots out r
-     
-     putStrLn $ "best entity (GA): \n" ++ (showRotations r)
-     putStrLn $ "score: " ++ show s
--}
 -- very similar to ZMidi.IO.IMA.train
 evolveQBinSel :: FilePath -> FilePath -> IO ()
 evolveQBinSel d o = 
@@ -93,12 +61,10 @@ evolveQBinSel d o =
      n <- foldrDir countMeters empty d >>= return . M.filter (> minNrOfProfs)
      
      -- export the profiles for the dataset given a bin selection
-     -- writeCSVHeader csv >> mapDir_ (exportCSVProfs csv) d
+     x <- doesFileExist $ csv 
+     when x (writeCSVHeader csv >> mapDir_ (exportCSVProfs csv) d)
      
-
-     g <- getStdGen
-     
-     es <- evolveVerbose g cfg (MinSize 3,MaxSize 12,n,keys n,csv) (d,csv)
+     es <- evolveVerbose g cfg (MinSize 4,MaxSize 10,keys n) (d,csv)
      let (s,EBS p) = head es :: (Maybe Double, EvolvedQBS)
          sel = fromList p
      
@@ -114,11 +80,13 @@ evolveQBinSel d o =
             >>= return . toRotations
      
      -- wrap all trained information data in Parameters datatype
-     writeJSON o $ Parameters r tsps
+     let p = Parameters r tsps
+     writeJSON o p
+     putStrLn $ "best entity (GA): \n" ++ (summary p)
+     putStrLn $ "score: " ++ show s
      putStrLn ("written parameters to: " ++ o)
 
-     -- putStrLn $ "best entity (GA): \n" ++ (summary p)
-     -- putStrLn $ "score: " ++ show s
+
      
      
 --------------------------------------------------------------------------------
@@ -129,14 +97,14 @@ newtype EvolvedQBS = EBS [(TimeSig, [BarRat])] deriving (Read, Show, Ord, Eq)
 
 instance Read BarRat where readsPrec _ = undefined
 
-instance Entity EvolvedQBS Double (FilePath, FilePath) (MinSize, MaxSize, Map TimeSig Int, [TimeSig], FilePath) IO where
+instance Entity EvolvedQBS Double (FilePath, FilePath) (MinSize, MaxSize, [TimeSig]) IO where
   
-  genRandom (mn,mx,n,ts,csv) sd = return . EBS $ zipWith genEBS (randoms . mkStdGen $ sd) ts 
+  genRandom (mn,mx,ts) sd = return . EBS $ zipWith genEBS (randoms . mkStdGen $ sd) ts 
   
     where genEBS :: Int -> TimeSig -> (TimeSig, [BarRat])
           genEBS s ts = (ts, randSelect (mn,mx) s . stdSelection $ 24)
        
-  crossover (mn,mx,n,ts,csv) par sd (EBS a) (EBS b) = return . Just . EBS $ zipWith3 crossEBS (randoms . mkStdGen $ sd) a b
+  crossover (mn,mx,ts) par sd (EBS a) (EBS b) = return . Just . EBS $ zipWith3 crossEBS (randoms . mkStdGen $ sd) a b
     
     where crossEBS :: Int -> (TimeSig, [BarRat]) -> (TimeSig, [BarRat]) -> (TimeSig, [BarRat])
           crossEBS s (ta, a) (tb, b) 
@@ -156,10 +124,10 @@ instance Entity EvolvedQBS Double (FilePath, FilePath) (MinSize, MaxSize, Map Ti
     
   score (dir,csv) e =     
       do p <- toParameters e
-         d <- mapDir (readMatchPutLn None p Nothing) dir 
+         d <- mapDir (readMatchPutLn PFile p Nothing) dir 
          let s = meterFail . avgResult . evalMeter . concat . catMaybes $ d
          s `seq` print s
-         -- putStrLn (summary p)
+         putStrLn (summary p)
          return (Just s)
   
     where toParameters :: EvolvedQBS -> IO Parameters
@@ -193,45 +161,6 @@ printEBS (EBS e) = intercalate "\n" . map prnt $ e where
   prnt (ts, b) = show ts ++ ": " ++ show (map barRat b)
                               
    {- 
-  
--- Creates a crossover of two QBinSelections  
-crossQBS :: (MinSize, MaxSize, Map TimeSig Int, FilePath) -> Int 
-         -> EvolvedQBS -> EvolvedQBS -> IO (Maybe EvolvedQBS)
-crossQBS (mn,mx,_,csv) seed a b = do let sds = randoms . mkStdGen $ seed
-                                     p <- crossTSP sds (getTSParams a) (getTSParams b)
-                                     return . Just . EBS $ Parameters noRotations p
-
-  where crossTSP :: [Int] -> [TSParams] -> [TSParams] -> IO [TSParams]
-        crossTSP z x y = parallel $ zipWith3 doCross z x y
-
-        doCross :: Int -> TSParams -> TSParams -> IO TSParams
-        doCross sd p q = 
-          do when (pTimeSig p /= pTimeSig q) (error "doCross: Timesig mismatch")
-             let ts = pTimeSig p
-                 s  = randSelect (mn,mx) sd $ nub (pQBinSelect p++pQBinSelect q)
-                 f = "tmp\\cross." ++ (takeRand sd 8 ['a' ..'z']) ++ ".json"  
-             fit <- fitMeter f "R-Scripts\\FitGaus.R" csv ts s
-             return $ TSParams ts s fit (toIMAPDF fit) (pTSPrior p)
-
-
-mutQBS :: (MinSize, MaxSize, Map TimeSig Int, FilePath) -> Float -> Int 
-         -> EvolvedQBS -> IO (Maybe EvolvedQBS)
-mutQBS (_,_,_,csv) p sd a =     
-        parallel ( zipWith mutTSP (randoms . mkStdGen $ sd) (getTSParams a))
-        >>= return . Just . EBS . Parameters noRotations 
-
-    where mutTSP :: Int -> TSParams -> IO TSParams
-          mutTSP i (TSParams ts x _ _ pr) = 
-            do let (s1:s2:_) = randoms . mkStdGen $ i
-                   l = length x
-                   n = round (fromIntegral l * p)
-                   a = takeRand s1 n . stdSelection $ 24
-                   s = randSelect (MinSize (l-n), MaxSize (l+n)) s2 
-                     . nub $ (x ++ a)
-                   f = "tmp\\mutate." ++ (takeRand s2 8 ['a' ..'z']) ++ ".json"  
-               fit <- fitMeter f "R-Scripts\\FitGaus.R" csv ts s
-               return $ TSParams ts s fit (toIMAPDF fit) pr
-
   
 --------------------------------------------------------------------------------
 -- Rotations
@@ -304,7 +233,7 @@ randSelect (MinSize mn, MaxSize mx) seed = takeRand s2 n
   where (n,g) = randomR (mn, mx) . mkStdGen $ seed
         s2    = fst . random $ g
     
-
+{-
     
 -- | Randomly mixes two lists. The first argument is the seed, the second
 -- argument is the (approximate) percentage of values from the second list
@@ -323,7 +252,7 @@ randBool seed p = map toBool . randoms . mkStdGen $ seed
         
         toBool :: Int -> Bool 
         toBool s = s `mod` k == 0
-    
+   -} 
 -- | takes a random portion of the elements, first argument is the seed
 takeRandPerc :: Ord a => Int -> Float -> [a] -> [a]
 takeRandPerc seed p l = let n = round $ genericLength l * p 
