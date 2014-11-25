@@ -7,24 +7,25 @@ module ZMidi.IMA.GA ( Entity (..)
                     , evolveQBinSel
                     ) where
 
-import ZMidi.Score.Datatypes    ( TimeSig )
+import ZMidi.Score.Datatypes    ( TimeSig, BarRat (..) )
 import ZMidi.Score.Quantise     ( QBins (..) )
 import ZMidi.IMA.SelectProfBins ( QBinSelection, stdSelection )
 import ZMidi.IMA.Rotations      ( Rot (..), RPrior (..), Rotations (..)
                                 , normPriors, showRotations, stdRotations
                                 , noRotations )
 import ZMidi.IMA.Parameters
-import ZMidi.IMA.RNSWMatch      ( avgResult, evalMeter, meterFail )
+import ZMidi.IMA.RNSWMatch      ( avgResult, evalMeter, meterFail, toRotations )
 import ZMidi.IMA.PDF            ( toIMAPDF )
 import ZMidi.IMA.Constants
 import ZMidi.IO.IMA             ( Print (..), writeJSON, readMatchPutLn
-                                , countMeters, writeCSVHeader, exportCSVProfs)
+                                , countMeters, writeCSVHeader, exportCSVProfs
+                                , trainRotPrior )
 import ZMidi.IO.RScript         ( fitMeter )
 
 import Data.Maybe               ( catMaybes )
-import Data.List                ( sort, nub, genericLength )
+import Data.List                ( sort, nub, genericLength, intercalate )
 import Data.Map                 ( Map, insert, elems, singleton, (!), empty
-                                , mapWithKey )
+                                , mapWithKey, keys, fromList )
 import Data.Traversable         ( sequenceA )
 import qualified Data.Map as M  ( filter, map )
 import GA                       ( Entity(..), GAConfig (..), evolveVerbose )
@@ -73,15 +74,16 @@ evolveQBinSel d o =
   do let csv = "tmp.GA.export.csv"
          -- replace by CLI parameter
          rs  = "R-Scripts//FitGaus.R"
+         ff  = "evolve.final.fit.json"
          -- TODO move config to Constants module
          cfg = GAConfig 
-                 80  -- population size
-                 40  -- archive size (best entities to keep track of)
-                 50  -- maximum number of generations
-                 0.7 -- crossover rate (% of entities by crossover)
+                 100  -- population size
+                 25  -- archive size (best entities to keep track of)
+                 100  -- maximum number of generations
+                 0.5 -- crossover rate (% of entities by crossover)
                  0.2 -- mutation rate (% of entities by mutation)
-                 0.2 -- parameter for crossover (% of split points)
-                 0.2 -- parameter for mutation (% of replaced rotations)
+                 0.1 -- parameter for crossover (% of split points)
+                 0.1 -- parameter for mutation (% of replaced rotations)
                  True -- whether or not to use checkpointing
                  False -- don't rescore archive in each generation
 
@@ -96,52 +98,101 @@ evolveQBinSel d o =
 
      g <- getStdGen
      
-     es <- evolveVerbose g cfg (MinSize 3,MaxSize 12,n,csv) d
+     es <- evolveVerbose g cfg (MinSize 3,MaxSize 12,n,keys n,csv) (d,csv)
      let (s,EBS p) = head es :: (Maybe Double, EvolvedQBS)
+         sel = fromList p
      
-     -- TODO write pars to disk
-     writeJSON o p
+     fit <- sequenceA (mapWithKey (fitMeter ff rs csv) sel) 
      
-     putStrLn $ "best entity (GA): \n" ++ (summary p)
-     putStrLn $ "score: " ++ show s
+         -- convert the data into TimeSig dependent parameter sets
+     let tsps = toTSParams n sel fit 
+         tmp  = Parameters stdRotations tsps
+
+     -- estimate the best rotations based on which rotations predict
+     -- the meter best on the corpus as a whole
+     r <- foldrDir (trainRotPrior tmp) (empty, empty) d  
+            >>= return . toRotations
+     
+     -- wrap all trained information data in Parameters datatype
+     writeJSON o $ Parameters r tsps
+     putStrLn ("written parameters to: " ++ o)
+
+     -- putStrLn $ "best entity (GA): \n" ++ (summary p)
+     -- putStrLn $ "score: " ++ show s
      
      
 --------------------------------------------------------------------------------
 -- GA instances
 --------------------------------------------------------------------------------
 
-newtype EvolvedQBS = EBS Parameters deriving (Read, Show, Ord, Eq)
+newtype EvolvedQBS = EBS [(TimeSig, [BarRat])] deriving (Read, Show, Ord, Eq)
 
--- getQBins :: EvolvedQBS -> []
-getTSParams :: EvolvedQBS -> [TSParams]
-getTSParams (EBS p) = pTSParams p
+instance Read BarRat where readsPrec _ = undefined
 
-instance Entity EvolvedQBS Double FilePath (MinSize, MaxSize, Map TimeSig Int, FilePath) IO where
+instance Entity EvolvedQBS Double (FilePath, FilePath) (MinSize, MaxSize, Map TimeSig Int, [TimeSig], FilePath) IO where
   
-  genRandom (mn,mx,n,csv) seed =      
-       -- create random QBin selections based on a timesig map with meter counts
-    do let s = mapWithKey (\_ts i -> randSelect (mn,mx) (seed + i) . stdSelection $ 24) n
-           f = "tmp\\generate." ++ (takeRand seed 8 ['a' ..'z']) ++ ".json"  
-       -- Use R to fit a PDF to the meter profiles
-       fit <- sequenceA (mapWithKey (fitMeter f "R-Scripts\\FitGaus.R" csv) s)
-       -- convert the data into TimeSig dependent parameter sets
-       return . EBS . Parameters noRotations . toTSParams n s $ fit
+  genRandom (mn,mx,n,ts,csv) sd = return . EBS $ zipWith genEBS (randoms . mkStdGen $ sd) ts 
+  
+    where genEBS :: Int -> TimeSig -> (TimeSig, [BarRat])
+          genEBS s ts = (ts, randSelect (mn,mx) s . stdSelection $ 24)
+       
+  crossover (mn,mx,n,ts,csv) par sd (EBS a) (EBS b) = return . Just . EBS $ zipWith3 crossEBS (randoms . mkStdGen $ sd) a b
+    
+    where crossEBS :: Int -> (TimeSig, [BarRat]) -> (TimeSig, [BarRat]) -> (TimeSig, [BarRat])
+          crossEBS s (ta, a) (tb, b) 
+            | ta /= tb  = error "timesig mismatch"
+            | otherwise = let (s1:s2:_) = randoms . mkStdGen $ s
+                          in (ta, randSelect (mn,mx) s2 . nub $ (a ++ takeRandPerc s1 par b))
+            
+  mutation pool par sd (EBS e) = return . Just . EBS $ zipWith mutEBS (randoms . mkStdGen $ sd) e
+     
+    where mutEBS :: Int -> (TimeSig, [BarRat]) -> (TimeSig, [BarRat])
+          mutEBS i (ts, x) = 
+            let (s1:s2:_) = randoms . mkStdGen $ i
+                l = length x
+                n = round (fromIntegral l * par)
+                a = takeRand s1 n . stdSelection $ 24
+            in (ts, randSelect (MinSize (l-n), MaxSize (l+n)) s2 . nub $ (x ++ a))
+    
+  score (dir,csv) e =     
+      do p <- toParameters e
+         d <- mapDir (readMatchPutLn None p Nothing) dir 
+         let s = meterFail . avgResult . evalMeter . concat . catMaybes $ d
+         s `seq` print s
+         -- putStrLn (summary p)
+         return (Just s)
+  
+    where toParameters :: EvolvedQBS -> IO Parameters
+          toParameters(EBS e) = 
+            do let -- this is a hacky but unimportant seed only to generate 
+                   -- unique filenames
+                   ss = randoms . mkStdGen . sum . map (length . snd) $ e
+                   p  = repeat (1 / genericLength e )
+               tp <- parallel $ zipWith3 toTSParam ss e p
+               return $ Parameters noRotations tp
+                                        
+          toTSParam :: Int -> (TimeSig, [BarRat]) -> Double -> IO TSParams
+          toTSParam i (ts, e) p = 
+            do let f = "tmp\\cross." ++ (takeRand i 8 ['a' ..'z']) ++ ".json" 
+               fit <- fitMeter f "R-Scripts\\FitGaus.R" csv ts e
+               return $ TSParams ts e fit (toIMAPDF fit) p
+  
 
-  crossover pool _par seed a b = crossQBS pool seed a b 
-
-  mutation pool par seed e = mutQBS pool par seed e
-
-  score dirfp (EBS p) = 
-    do d <- mapDir (readMatchPutLn None p Nothing) dirfp 
-       let s = meterFail . avgResult . evalMeter . concat . catMaybes $ d
-       s `seq` print s
-       return (Just s)
 
   showGeneration gi (_,archive) = 
-    let (Just fitness, EBS e) = head archive
-    in  "best entity (gen. "  ++ show gi ++ "): " ++ (summary e) 
+    let (Just fitness, e) = head archive
+    in  "best entity (gen. "  ++ show gi ++ "):\n" ++ (printEBS e) 
                               ++ "\n[fitness: " ++ show fitness ++ "]"
 
+
+-- | Prints a summary of a 'EvolvedQBS' type
+printEBS :: EvolvedQBS -> String
+printEBS (EBS e) = intercalate "\n" . map prnt $ e where
+
+  prnt :: (TimeSig, [BarRat]) -> String
+  prnt (ts, b) = show ts ++ ": " ++ show (map barRat b)
+                              
+   {- 
   
 -- Creates a crossover of two QBinSelections  
 crossQBS :: (MinSize, MaxSize, Map TimeSig Int, FilePath) -> Int 
@@ -185,7 +236,7 @@ mutQBS (_,_,_,csv) p sd a =
 --------------------------------------------------------------------------------
 -- Rotations
 --------------------------------------------------------------------------------
- {- 
+
 instance Entity Rotations Double (QBinSelection, [IMAPDF], FilePath) QBins IO where
   genRandom _pool seed = return . normPriors . randBinPrior seed $ stdRotations 
 
