@@ -120,9 +120,10 @@ instance Entity EvolvedQBS Double FilePath (MinSize, MaxSize, Map TimeSig Int, F
   
   genRandom (mn,mx,n,csv) seed =      
        -- create random QBin selections based on a timesig map with meter counts
-    do let s = M.map (\_ -> randSelect (mn,mx) seed . stdSelection $ 24) n
+    do let s = mapWithKey (\_ts i -> randSelect (mn,mx) (seed + i) . stdSelection $ 24) n
+           f = "tmp\\generate." ++ (takeRand seed 8 ['a' ..'z']) ++ ".json"  
        -- Use R to fit a PDF to the meter profiles
-       fit <- sequenceA (mapWithKey (fitMeter "R-Scripts\\FitGaus.R" csv) s)
+       fit <- sequenceA (mapWithKey (fitMeter f "R-Scripts\\FitGaus.R" csv) s)
        -- convert the data into TimeSig dependent parameter sets
        return . EBS . Parameters noRotations . toTSParams n s $ fit
 
@@ -145,35 +146,39 @@ instance Entity EvolvedQBS Double FilePath (MinSize, MaxSize, Map TimeSig Int, F
 -- Creates a crossover of two QBinSelections  
 crossQBS :: (MinSize, MaxSize, Map TimeSig Int, FilePath) -> Int 
          -> EvolvedQBS -> EvolvedQBS -> IO (Maybe EvolvedQBS)
-crossQBS (mn,mx,_,csv) sd a b = do p <- crossTSP (getTSParams a) (getTSParams b)
-                                   return . Just . EBS $ Parameters noRotations p
+crossQBS (mn,mx,_,csv) seed a b = do let sds = randoms . mkStdGen $ seed
+                                     p <- crossTSP sds (getTSParams a) (getTSParams b)
+                                     return . Just . EBS $ Parameters noRotations p
 
-  where crossTSP :: [TSParams] -> [TSParams] -> IO [TSParams]
-        crossTSP x y = parallel $ zipWith doCross x y
+  where crossTSP :: [Int] -> [TSParams] -> [TSParams] -> IO [TSParams]
+        crossTSP z x y = parallel $ zipWith3 doCross z x y
 
-        doCross :: TSParams -> TSParams -> IO TSParams
-        doCross p q = 
+        doCross :: Int -> TSParams -> TSParams -> IO TSParams
+        doCross sd p q = 
           do when (pTimeSig p /= pTimeSig q) (error "doCross: Timesig mismatch")
              let ts = pTimeSig p
                  s  = randSelect (mn,mx) sd $ nub (pQBinSelect p++pQBinSelect q)
-             fit <- fitMeter "R-Scripts\\FitGaus.R" csv ts s
+                 f = "tmp\\cross." ++ (takeRand sd 8 ['a' ..'z']) ++ ".json"  
+             fit <- fitMeter f "R-Scripts\\FitGaus.R" csv ts s
              return $ TSParams ts s fit (toIMAPDF fit) (pTSPrior p)
 
 
 mutQBS :: (MinSize, MaxSize, Map TimeSig Int, FilePath) -> Float -> Int 
          -> EvolvedQBS -> IO (Maybe EvolvedQBS)
-mutQBS (_,_,_,csv) p sd a =   (parallel . map mutTSP . getTSParams $ a)
-                            >>= return . Just . EBS . Parameters noRotations 
+mutQBS (_,_,_,csv) p sd a =     
+        parallel ( zipWith mutTSP (randoms . mkStdGen $ sd) (getTSParams a))
+        >>= return . Just . EBS . Parameters noRotations 
 
-    where mutTSP :: TSParams -> IO TSParams
-          mutTSP (TSParams ts x _ _ pr) = 
-            do let (s1:s2:_) = randoms . mkStdGen $ sd
+    where mutTSP :: Int -> TSParams -> IO TSParams
+          mutTSP i (TSParams ts x _ _ pr) = 
+            do let (s1:s2:_) = randoms . mkStdGen $ i
                    l = length x
                    n = round (fromIntegral l * p)
                    a = takeRand s1 n . stdSelection $ 24
                    s = randSelect (MinSize (l-n), MaxSize (l+n)) s2 
                      . nub $ (x ++ a)
-               fit <- fitMeter "R-Scripts\\FitGaus.R" csv ts s
+                   f = "tmp\\mutate." ++ (takeRand s2 8 ['a' ..'z']) ++ ".json"  
+               fit <- fitMeter f "R-Scripts\\FitGaus.R" csv ts s
                return $ TSParams ts s fit (toIMAPDF fit) pr
 
   

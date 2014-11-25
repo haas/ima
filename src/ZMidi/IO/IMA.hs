@@ -123,6 +123,7 @@ train b d o =
   do let csv = "tmp.export.csv"
          -- replace by CLI parameter
          rs  = "R-Scripts" </> "FitGaus.R"
+         ff  = "train.PDF.fit.json"
 
      -- Count the meters 
      n <- foldrDir countMeters empty d >>= return . M.filter (> minNrOfProfs)
@@ -138,7 +139,7 @@ train b d o =
      
      -- Use R to fit a PDF to the meter profiles
      -- todo more..?
-     fit <- sequenceA (mapWithKey (fitMeter rs csv) s) :: IO (Map TimeSig ToPDF)
+     fit <- sequenceA (mapWithKey (fitMeter ff rs csv) s) :: IO (Map TimeSig ToPDF)
      putStrLn "Fitted PDFs to meter profiles"
      
          -- convert the data into TimeSig dependent parameter sets

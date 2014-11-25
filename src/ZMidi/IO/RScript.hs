@@ -45,13 +45,13 @@ runRScript scr fcall =
      
      x <- waitForProcess ph
      when (x /= ExitSuccess) (hPutStr stderr "RScript failed to exit normally")
-          
-fitMeter :: FilePath -> FilePath -> TimeSig -> [BarRat] -> IO ToPDF
-fitMeter src csv ts s = 
-  do let out = "out.json"
+
+fitMeter :: FilePath -> FilePath -> FilePath -> TimeSig -> [BarRat] -> IO ToPDF
+fitMeter out src csv ts s = 
+  do -- let out = "out.json"
      runRScript src (toMeterFitCall csv ts s out)
      pdf <- readToPDFs out
-     removeFile out
+     -- removeFile out
      case pdf of
        [p] -> return p
        _   -> error "fitMeter: did not find 1 PDF"

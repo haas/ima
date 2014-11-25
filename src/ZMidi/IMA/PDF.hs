@@ -51,7 +51,7 @@ readPDFs :: FilePath -> IO [IMAPDF]
 readPDFs fp = do d <- BL.readFile fp >>= return . decode :: IO (Maybe [ToPDF])
                  case d of
                    Just x -> return . map toIMAPDF $ x
-                   _      -> error "There was a type / JSON missmatch"                   
+                   _      -> error ("There was a type / JSON missmatch: " ++ fp)
 
 -- is this functoin in the right place?
 readToPDFs :: FilePath -> IO [ToPDF]
