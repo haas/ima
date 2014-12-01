@@ -55,7 +55,7 @@ import IMA.LocalMeter
 data Options = Options { minPer :: Period
                        , maxPer :: Maybe Period
                        , pVal   :: Int
-                       }
+                       } deriving (Eq, Show)
 
 --------------------------------------------------------------------------------
 -- MeterMap and printing it
