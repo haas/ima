@@ -131,7 +131,9 @@ doIMA qms =
       md   = fromIntegral . minDur . qMidiScore $ qms
   in     return (toIMAOnset v)
      >>= addMaxPerCheck 
-     >>= return . getSpectralWeight md
+     -- Run the IMA with the md from the midi file, the maximum period,
+     -- and a p value of 2
+     >>= return . getSpectralWeight (Options md Nothing 2) 
      -- >>= return . getMetricWeightGrid md
      -- First we calculate the IMA for the complete piece
      >>= return . matchScore v

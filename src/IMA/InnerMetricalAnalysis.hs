@@ -23,6 +23,7 @@ module IMA.InnerMetricalAnalysis ( -- * Types for Local Meters
                              , Len     (..)
                              , MWeight (..)
                              , SWeight (..)
+                             , Options (..)
                              , showMeterMap
                              -- * The Inner Metrical Analysis
                              , getLocalMeters
@@ -50,6 +51,11 @@ import Data.Binary                ( Binary )
 import Text.Printf                ( PrintfArg )
 
 import IMA.LocalMeter
+
+data Options = Options { minPer :: Period
+                       , maxPer :: Maybe Period
+                       , pVal   :: Int
+                       }
 
 --------------------------------------------------------------------------------
 -- MeterMap and printing it
@@ -182,16 +188,16 @@ type OnsetMap   = IntMap Len
 
 -- | Places the metric weights on a grid to have the same interface as 
 -- 'getSpectralWeights', the grid positions without an onset have weight 0.
-getMetricWeightGrid :: Period -> [Time] -> [(Int, MWeight)]
-getMetricWeightGrid p ons = placeOnGrid (createGrid p ons) 
-                                        (zip ons . getMetricWeight p $ ons) where
-
-  placeOnGrid :: [Int] -> [(Time, MWeight)] -> [(Int, MWeight)]
-  placeOnGrid [] [] = []
-  placeOnGrid (g:gd) (t@(Time o, w):ts) | g <  o = (g,0) : placeOnGrid gd (t:ts)
-                                        | g == o = (g,w) : placeOnGrid gd    ts
-                                        | otherwise = error "unmatched onset"
-  placeOnGrid _  _  = error "placeOnGrid: asynchronous grid and onsets"
+getMetricWeightGrid :: Options -> [Time] -> [(Int, MWeight)]
+getMetricWeightGrid opt ons = placeOnGrid (createGrid opt ons) 
+                                          (zip ons . getMetricWeight opt $ ons) 
+  where
+    placeOnGrid :: [Int] -> [(Time, MWeight)] -> [(Int, MWeight)]
+    placeOnGrid [] [] = []
+    placeOnGrid (g:gd) (t@(Time o, w):ts) | g <  o = (g,0) : placeOnGrid gd (t:ts)
+                                          | g == o = (g,w) : placeOnGrid gd    ts
+                                          | otherwise = error "unmatched onset"
+    placeOnGrid _  _  = error "placeOnGrid: asynchronous grid and onsets"
 
 -- | Based on the detection of all local metres in a given piece a metric weight 
 -- for each onset is defined that reflects the amount of local metres that 
@@ -199,12 +205,14 @@ getMetricWeightGrid p ons = placeOnGrid (createGrid p ons)
 -- pulses coincide get a greater weight than onsets where fewer pulses coincide. 
 -- Moreover, the intuition modelled in the metric weight is that longer 
 -- repetitions should contribute more weight than shorter ones.
-getMetricWeight :: Period -> [Time] -> [MWeight]
-getMetricWeight p ons = elems . getMetricMap p (maxPeriod ons) $ ons
+getMetricWeight :: Options -> [Time] -> [MWeight]
+getMetricWeight opt ons = elems . getMetricMap opt $ ons
 
-getMetricMap :: Period -> Period -> [Time] -> MWeightMap
-getMetricMap ml mP ons = foldrWithKey onePeriod initMap 
-                       $ getLocalMeters ml mP ons where
+getMetricMap :: Options -> [Time] -> MWeightMap
+getMetricMap (Options ml mP pv) ons = foldrWithKey onePeriod initMap 
+                                    $ getLocalMeters ml mP' ons where
+   
+   mP' = maybe (maxPeriod ons) id mP :: Period
    
    initMap :: MWeightMap 
    initMap = foldr (\o m -> insertWith (+) o (MWeight 0) m) empty (map time ons)
@@ -215,18 +223,18 @@ getMetricMap ml mP ons = foldrWithKey onePeriod initMap
      oneMeter :: Int -> Len -> MWeightMap -> MWeightMap
      oneMeter t (Len l) m' = foldr addWeight m' [t, t+p .. t + (l*p)] where
        
-       w = MWeight (l ^ (2 :: Int))
+       w = MWeight (l ^ pv)
        
        addWeight :: Int -> MWeightMap -> MWeightMap
        addWeight o m'' = insertWith (+) o w m''
 
 -- | The spectral weight is based on the extension of each local metre throughout 
 -- the entire piece.
-getSpectralWeight :: Period -> [Time] -> [(Int, SWeight)]
+getSpectralWeight :: Options -> [Time] -> [(Int, SWeight)]
 getSpectralWeight _ []  = []
-getSpectralWeight p os = 
-  let grd = createGrid p os
-  in zip grd . V.toList . getSpectralVec p (maxPeriod os) os $ grd
+getSpectralWeight opt os = 
+  let grd = createGrid opt os
+  in zip grd . V.toList . getSpectralVec opt os $ grd
   
           
 -- | Creates a grid that to align the spectral weights to:
@@ -234,9 +242,12 @@ getSpectralWeight p os =
 -- >>> createGrid 2 [2,6,8,12,16]
 -- >>> [2,4,6,8,10,12,14,16]
 --
-createGrid :: Period -> [Time] -> [Int] 
+createGrid :: Options -> [Time] -> [Int] 
 createGrid _          []     = []
-createGrid (Period p) os = [time (head os), (p + time (head os)) .. time (last os)]
+createGrid p os = [ time (head os)
+                  , (period (minPer p) + time (head os)) 
+                  .. time (last os)
+                  ]
 
 maxPeriod :: [Time] -> Period
 maxPeriod [] = error "maxPeriod: empty list"
@@ -260,13 +271,15 @@ addMaxPerCheck ts | maxPeriodTest ts = Right ts
                    
 type MVecSW m = MVector (PrimState m) SWeight 
 
-getSpectralVec :: Period -> Period -> [Time] -> [Int] -> Vector SWeight
-getSpectralVec _  _  _   []   = V.empty
-getSpectralVec ml mP ons grid = runST $ (initVec >>= process >>= freeze) where
+getSpectralVec :: Options -> [Time] -> [Int] -> Vector SWeight
+getSpectralVec  _                 _   []   = V.empty
+getSpectralVec (Options ml mP pv) ons grid = runST $ (initVec >>= process >>= freeze) where
 
+   mP' = maybe (maxPeriod ons) id mP :: Period
+   
    -- the main fold that processes all meters and calculates all weights
    process :: (PrimMonad m) => MVecSW m -> m (MVecSW m)
-   process v = foldrM onePeriod v . toList . getLocalMeters ml mP $ ons
+   process v = foldrM onePeriod v . toList . getLocalMeters ml mP' $ ons
    
    -- Initialise a mutable Vector based on the grid positions
    initVec :: (PrimMonad m) => m (MVecSW m)
@@ -292,7 +305,7 @@ getSpectralVec ml mP ons grid = runST $ (initVec >>= process >>= freeze) where
      oneMeter (t, Len l) mv = foldrM addWeight mv $ spectralGrid t p where
        
        -- addWeigth is executed very often, hence we pre-compute some values
-       w  = SWeight $ fromIntegral (l ^ (2 :: Int))
+       w  = SWeight $ fromIntegral (l ^ pv)
      
        -- adds the spectral onsets to the weight vector
        addWeight :: (PrimMonad m) => Int -> MVecSW m -> m (MVecSW m)
