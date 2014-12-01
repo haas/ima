@@ -47,7 +47,7 @@ evolveQBinSel d o =
          cfg = GAConfig 
                  100  -- population size
                  25  -- archive size (best entities to keep track of)
-                 100  -- maximum number of generations
+                 90  -- maximum number of generations
                  0.5 -- crossover rate (% of entities by crossover)
                  0.2 -- mutation rate (% of entities by mutation)
                  0.1 -- parameter for crossover (% of split points)
@@ -64,7 +64,7 @@ evolveQBinSel d o =
      x <- doesFileExist $ csv 
      when (not x) (writeCSVHeader csv >> mapDir_ (exportCSVProfs csv) d)
      
-     es <- evolveVerbose g cfg (MinSize 4,MaxSize 10,keys n) (d,csv)
+     es <- evolveVerbose g cfg (MinSize 2,MaxSize 9,keys n) (d,csv)
      let (s,EBS p) = head es :: (Maybe Double, EvolvedQBS)
          sel = fromList p
      
