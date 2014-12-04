@@ -36,7 +36,7 @@ import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
                                    , avgResult, evalMeter, printGtPMatch
                                    , toRotations)
 import ZMidi.IMA.TimeSigSeg        ( TimedSeg (..) )
-import ZMidi.IMA.Constants         ( minNrOfProfs )
+import ZMidi.IMA.Constants         ( minNrOfProfs, fixedProfSize )
 import ZMidi.IMA.PDF               -- ( IMAPDF, readToPDFs )
 import ZMidi.IMA.Parameters
 import ZMidi.IMA.RNSWProf          ( toCSV, genHeader, toRNSWProf, toDoubles )
@@ -132,7 +132,8 @@ train b d o =
      let selectTS = filterWithKey (\y _ -> member y n)
      
      -- Calculate which profile bins have the heaviest spectral weights
-     s <- foldrDir sumNSWProfs empty d >>= return . selectQBins b . selectTS
+     s <- foldrDir sumNSWProfs empty d 
+          >>= return . selectQBins fixedProfSize . selectTS
      
      -- export the profiles for the dataset given a bin selection
      writeCSVHeader csv >> mapDir_ (exportCSVProfs csv) d
@@ -273,5 +274,6 @@ analyseProfile mGT ps n =
                              = ("TimeSig:" ++ show t) 
                              : (show $ filterBin' ps r t p) 
                              : (show . toDoubles . toRNSWProf (getParams ps t) r $ p)
+                             : show p 
                              : "" : y   
        

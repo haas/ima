@@ -72,7 +72,6 @@ newtype SWProf = SWProf {swprof :: (NrOfBars, Map BarRat SWeight)}
 
 
 -- | Normalised Spectral Weight Profiles
--- newtype NSWProf = NSWProf {nswprof :: (NrOfBars, Map (Beat, BeatRat) NSWeight)}
 newtype NSWProf = NSWProf {nswprof :: (NrOfBars, Map BarRat NSWeight)}
                     deriving ( Eq, Binary )
                     
