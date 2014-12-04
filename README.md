@@ -1,4 +1,4 @@
-### Inner Metrical Analysis
+## Inner Metrical Analysis
 
 This readme belongs to a program that calculates the inner metrical analysis
 for a potentially very large number of onsets (stored as integers in a text 
@@ -9,7 +9,7 @@ Linking theoretical and experimental analysis of metre in music." Journal of
 New Music Research 37.4 (2008): 259-273.](http://dx.doi.org/10.1080/09298210802680758)
 
 
-## Executable
+### Executable
 The executable is called `ima` and has the following options:
 
 ```
