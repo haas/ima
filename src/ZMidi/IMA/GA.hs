@@ -20,7 +20,8 @@ import ZMidi.IO.IMA             ( Print (..), writeJSON, readMatchPutLn
 import ZMidi.IO.RScript         ( fitMeter )
 
 import Data.Maybe               ( catMaybes )
-import Data.List                ( sort, nub, genericLength, intercalate )
+import Data.Ratio               ( numerator )
+import Data.List                ( sort, nub, genericLength, intercalate, zipWith4 )
 import Data.Map                 ( Map, insert, elems, singleton, (!), empty
                                 , mapWithKey, keys, fromList )
 import Data.Traversable         ( sequenceA )
@@ -64,9 +65,15 @@ evolveQBinSel d o =
      x <- doesFileExist $ csv 
      when (not x) (writeCSVHeader csv >> mapDir_ (exportCSVProfs csv) d)
      
-     es <- evolveVerbose g cfg (MinSize 2,MaxSize 9,keys n) (d,csv)
-     let (s,EBS p) = head es :: (Maybe Double, EvolvedQBS)
-         sel = fromList p
+     let tss = keys n
+     
+     es <- evolveVerbose g cfg (MinSize 2,MaxSize 9) (d,csv, tss)
+     let (s,ESQBS p) = head es :: (Maybe Double, EvolvedSingleQBS)
+         sel = fromList $ zipWith (\ts rt -> (ts,rt)) tss (repeat p)
+         
+     -- es <- evolveVerbose g cfg (MinSize 2,MaxSize 9,keys n) (d,csv)
+     -- let (s,EBS p) = head es :: (Maybe Double, EvolvedQBS)
+         -- sel = fromList p
      
      fit <- sequenceA (mapWithKey (fitMeter ff rs csv) sel) 
      
@@ -159,7 +166,62 @@ printEBS (EBS e) = intercalate "\n" . map prnt $ e where
 
   prnt :: (TimeSig, [BarRat]) -> String
   prnt (ts, b) = show ts ++ ": " ++ show (map barRat b)
-                              
+      
+
+newtype EvolvedSingleQBS = ESQBS [BarRat] deriving (Read, Show, Ord, Eq)
+
+
+instance Entity EvolvedSingleQBS Double (FilePath, FilePath, [TimeSig]) (MinSize, MaxSize) IO where
+  
+  genRandom (mn,mx) sd = return . ESQBS $ randSelect (mn,mx) sd . stdSelection $ 24
+       
+  crossover (mn,mx) par sd (ESQBS a) (ESQBS b) = 
+    let (s1:s2:_) = randoms . mkStdGen $ sd
+    in return . Just . ESQBS . randSelect (mn,mx) s2 . nub 
+              $ (a ++ takeRandPerc s1 par b)
+            
+  mutation pool par sd (ESQBS e) = return . Just . ESQBS $ mutEBS sd e
+     
+    where mutEBS :: Int -> [BarRat] -> [BarRat]
+          mutEBS i x = 
+            let (s1:s2:_) = randoms . mkStdGen $ i
+                l = length x
+                n = round (fromIntegral l * par)
+                a = takeRand s1 n . stdSelection $ 24
+            in randSelect (MinSize (l-n), MaxSize (l+n)) s2 . nub $ (x ++ a)
+    
+  score (dir,csv,tss) e =     
+      do p <- toParameters e
+         d <- mapDir (readMatchPutLn None p Nothing) dir 
+         let s = meterFail . avgResult . evalMeter . concat . catMaybes $ d
+         s `seq` print s
+         -- putStrLn (summary p)
+         return (Just s)
+  
+    where toParameters :: EvolvedSingleQBS -> IO Parameters
+          toParameters(ESQBS e) = 
+            do let -- this is a hacky but unimportant seed only to generate 
+                   -- unique filenames
+                   ss = randoms . mkStdGen . sum . map (numerator . barRat) $ e
+                   p  = repeat (1 / genericLength e )
+               tp <- parallel $ zipWith4 toTSParam ss tss (repeat e) p
+               return $ Parameters noRotations tp
+                                        
+          toTSParam :: Int -> TimeSig -> [BarRat] -> Double -> IO TSParams
+          toTSParam i ts e p = 
+            do let f = "tmp\\cross." ++ (takeRand i 8 ['a' ..'z']) ++ ".json" 
+               fit <- fitMeter f "R-Scripts\\FitGaus.R" csv ts e
+               return $ TSParams ts e fit (toIMAPDF fit) p
+  
+
+
+  showGeneration gi (_,archive) = 
+    let (Just fitness, e) = head archive
+    in  "best entity (gen. "  ++ show gi ++ "):\n" ++ show e 
+                              ++ "\n[fitness: " ++ show fitness ++ "]"
+
+      
+      
    {- 
   
 --------------------------------------------------------------------------------
