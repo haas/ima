@@ -7,7 +7,7 @@ import Data.Maybe                        ( catMaybes, fromJust )
 import Data.List                         ( nub )
 import Data.ByteString.Lazy.Char8  as BL ( split, readInt, readFile )
 
-import System.IO                         ( openFile, hPrint, hClose )
+import System.IO                         ( openFile, hPrint, hClose, stdout )
 -- import Control.Concurrent.ParallelIO  ( stopGlobalPool )
 --------------------------------------------------------------------------------
 -- Commandline argument parsing
@@ -21,20 +21,19 @@ myArgs = [
                  argAbbr  = Just 'm',
                  argName  = Just "mode",
                  argData  = argDataRequired "mode" ArgtypeString,
-                 argDesc  = "The operation mode (ga-rot|test|ima|profile|\n" ++
-   "                              store-prof|select-bin|csv-prof|train-rot)"
+                 argDesc  = "Kind of analysis: spectral, metrical"
                }
         ,  Arg { argIndex = OutFile,
                  argAbbr  = Just 'o',
                  argName  = Just "out",
-                 argData  = argDataDefaulted "filepath" ArgtypeString "out.csv",
-                 argDesc  = "Output file for writing CSV data"
+                 argData  = argDataOptional "filepath" ArgtypeString,
+                 argDesc  = "Output file for writing analysis data"
                } 
          , Arg { argIndex = InputFile,
                  argAbbr  = Just 'f',
                  argName  = Just "file",
                  argData  = argDataOptional "filepath" ArgtypeString,
-                 argDesc  = "Input file midi file to analyse"
+                 argDesc  = "Input file with onset data (integers) to analyse"
                }
          , Arg { argIndex = IMAP,
                  argAbbr  = Just 'p',
@@ -59,18 +58,17 @@ main =
      let ops = Options 1 (fmap Period $ getArg arg IMAL) (fromJust $ getArg arg IMAP)
          mode = case (getRequiredArg arg Mode) of
                   "spectral" -> \h -> mapM_ (hPrint h . sweight . snd) . getSpectralWeight ops 
-                  "metrical" -> \h -> mapM_ (hPrint h . mweight ) . getMetricWeight ops 
+                  "metrical" -> \h -> mapM_ (hPrint h . mweight . snd) . getMetricWeightGrid ops 
                   -- "both"   -> undefined
                   m          -> usageError arg ("unrecognised mode: " ++ m)
               
          -- get parameters
          inf = getRequiredArg arg InputFile :: FilePath
-         out = getRequiredArg arg OutFile   :: FilePath
+         out = getArg arg OutFile   :: Maybe FilePath
          
      
      -- print ops
-     
-     h <- openFile out WriteMode 
+     h <- maybe (return $ stdout) (\o -> openFile o WriteMode) out     
      parseOnsets inf >>= mode h . map Time
      hClose h
      
