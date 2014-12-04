@@ -23,29 +23,29 @@ myArgs = [
                  argData  = argDataRequired "mode" ArgtypeString,
                  argDesc  = "Kind of analysis: spectral, metrical"
                }
+         , Arg { argIndex = InputFile,
+                 argAbbr  = Just 'f',
+                 argName  = Just "file",
+                 argData  = argDataRequired "filepath" ArgtypeString,
+                 argDesc  = "Input file with onset data (integers) to analyse"
+               }
         ,  Arg { argIndex = OutFile,
                  argAbbr  = Just 'o',
                  argName  = Just "out",
                  argData  = argDataOptional "filepath" ArgtypeString,
                  argDesc  = "Output file for writing analysis data"
                } 
-         , Arg { argIndex = InputFile,
-                 argAbbr  = Just 'f',
-                 argName  = Just "file",
-                 argData  = argDataOptional "filepath" ArgtypeString,
-                 argDesc  = "Input file with onset data (integers) to analyse"
-               }
          , Arg { argIndex = IMAP,
                  argAbbr  = Just 'p',
                  argName  = Just "p",
                  argData  = argDataDefaulted "integer" ArgtypeInt 2,
-                 argDesc  = "controls the influence of the length a local meter"
+                 argDesc  = "controls the influence of the length a local meter (2)"
                }
          , Arg { argIndex = IMAL,
                  argAbbr  = Just 'l',
                  argName  = Just "l",
                  argData  = argDataOptional "integer" ArgtypeInt,
-                 argDesc  = "maximum length of a period"
+                 argDesc  = "maximum length of a period (halve of max. length)"
                }         
          ]
 
