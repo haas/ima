@@ -117,8 +117,8 @@ readJSON fp = BL.readFile fp >>=
 --------------------------------------------------------------------------------
 
 -- TODO test for dir
-train :: Int -> FilePath -> FilePath -> IO ()
-train b d o = 
+train :: FilePath -> FilePath -> IO ()
+train d o = 
 
   do let csv = "tmp.export.csv"
          -- replace by CLI parameter

@@ -138,7 +138,7 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
           -- do the parsing magic
           case (mode, input) of
             (Train, Left  _) -> usageError arg "We can only train on a directory"
-            (Train, Right d) -> train 8 d out
+            (Train, Right d) -> train d out
           
             (CSV  , Left  f) -> exportCSVProfs out f
             (CSV  , Right d) -> writeCSVHeader out >> mapDir_ (exportCSVProfs out) d
