@@ -49,8 +49,8 @@ data NSWPStore = NSWPStore { nswpsQBins :: QBins
 
 instance Binary NSWPStore
 
-getProf :: Map TimeSig NSWProf -> TimeSig -> NSWProf
-getProf r t = lookupErr ("NSWProf.getProf: TimeSig not found "++ show t) r t
+getProf :: TimeSig -> Map TimeSig NSWProf -> NSWProf
+getProf t r = lookupErr ("NSWProf.getProf: ") t r
 
                    
 -- Takes a Meter Ground-Truth and updates the meter annotation in a NSWPStore                   
@@ -94,7 +94,7 @@ newtype NrOfBars = NrOfBars  { nrOfBars :: Int }
 showGTMRProf :: (GTMR,  Map TimeSig NSWProf) -> String
 showGTMRProf (GTMR ts r, m) = "timesig: "  ++ show ts ++ "\n" ++ 
                               "rotation: " ++ show r  ++ "\n" ++ 
-                              (show . getProf m $ ts)
+                              (show . getProf ts $ m)
                              
 -- Normalises an 'SWProf' to an 'NSWProf' (normalised SWProf), by dividing
 -- the spectral weight by the square of the number of bars and taking the log

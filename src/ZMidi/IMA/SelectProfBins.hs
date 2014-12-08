@@ -16,7 +16,7 @@ module ZMidi.IMA.SelectProfBins ( getSel
                                 where
 
 import ZMidi.Score.Datatypes         -- ( TimeSig (..) , Beat(..) , BeatRat (..) )
-import ZMidi.IMA.Internal             ( lookupErr )
+import ZMidi.IMA.Internal             ( lookupErr, lookupE )
 import ZMidi.IMA.NSWProf
 import ZMidi.IMA.Rotations            ( Rot (..), rotate )
 import ZMidi.IMA.GTInfo               ( GTMR (..) )
@@ -42,7 +42,7 @@ import Control.Arrow                  ( second )
 type QBinSelection = Map TimeSig [BarRat]
         
 getSel :: QBinSelection -> TimeSig -> [BarRat]
-getSel s t = lookupErr ("QBinSelection.getSel: TimeSig not found "++ show t) s t
+getSel s t = lookupErr "QBinSelection.getSel: " t s
 
 -- removes all bins from an 'NSWProf' that are not specified in a 'QBinSelection'
 filterBin :: Rot -> QBinSelection -> TimeSig -> NSWProf -> NSWProf 
@@ -66,8 +66,7 @@ filterBin' p r ts = NSWProf . second (filterWithKey f) . nswprof
 -- and returns them in a list. If the selected bin is not present in the 
 -- profile 0 is returned
 filterToList :: Rot -> QBinSelection -> TimeSig -> NSWProf -> [NSWeight]
-filterToList r s ts (NSWProf (_,p)) = map fnd 
-  . lookupErr ("filterToList: time signature not selected: " ++show ts) s $ ts
+filterToList r s t (NSWProf (_,p)) = map fnd . lookupErr "filterToList: " t $ s
   
     where fnd :: BarRat -> NSWeight
           -- N.B. NSWeight is a log of the SWeight, we apply laplacian 
@@ -97,7 +96,24 @@ filterToList' br r (NSWProf (_,p)) = map fnd br
 -- | Divide a bar into /x/ equal 'BarRat'ios
 stdSelection :: Int -> [BarRat]
 stdSelection d = map (\n -> BarRat (n % d)) $ [0 .. pred d] 
-          
+    
+--------------------------------------------------------------------------------
+-- Create a QBinSelection based on maximally different bins
+--------------------------------------------------------------------------------
+{-
+-- | Collects all profiles sorted by time signature in one map
+sumNSWProf :: Map TimeSig NSWProf -> NSWPStore -> Either String (Map TimeSig NSWProf)
+sumNSWProf m n = foldrM doProf m $ nswps n where
+
+  -- N.B. the GTMR here comes from meter annotations stored in the MIDI data
+  -- see NSWProf for more info.
+  doProf :: TimeSig -> (GTMR, Map TimeSig NSWProf) -> (NSWProf, NSWProf)
+         -> Either String (NSWProf, NSWProf)
+  doProf ts (GTMR tsgt _, ps) x = case M.lookup ts ps of 
+    Just p -> Right $ mergeNSWProf p x
+    _ -> Left ("sumNSWProf: TimeSignature not found in NSWPStore: " ++ show ts)
+
+-}
 --------------------------------------------------------------------------------
 -- Create a QBinSelection based on the most heaviest bins
 --------------------------------------------------------------------------------
@@ -114,14 +130,13 @@ sumNSWProf m n = foldrM doProf m $ nswps n where
   -- see NSWProf for more info.
   doProf :: (GTMR, Map TimeSig NSWProf) -> Map TimeSig NSWProf 
          -> Either String (Map TimeSig NSWProf)
-  doProf (GTMR ts _, ps) x = case M.lookup ts ps of 
-    Just p -> Right $ insertWith mergeNSWProf ts p x
-    _ -> Left ("sumNSWProf: TimeSignature not found in NSWPStore: " ++ show ts)
+  doProf (GTMR ts _, ps) x =   lookupE ts ps 
+                           >>= \p -> return (insertWith mergeNSWProf ts p x)
                         
-  -- | merges two 'NSWProf's by summing its values
-  mergeNSWProf :: NSWProf -> NSWProf -> NSWProf
-  mergeNSWProf (NSWProf (a, ma)) (NSWProf (b, mb)) 
-    = (NSWProf (a + b, unionWith (+) ma mb))
+-- | merges two 'NSWProf's by summing its values
+mergeNSWProf :: NSWProf -> NSWProf -> NSWProf
+mergeNSWProf (NSWProf (a, ma)) (NSWProf (b, mb)) 
+  = (NSWProf (a + b, unionWith (+) ma mb))
         
 -- | creates a QBinSelection on a map of averaged NSWProfiles
 selectQBins :: Int -> Map TimeSig NSWProf -> QBinSelection

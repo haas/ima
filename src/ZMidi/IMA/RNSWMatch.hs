@@ -184,7 +184,7 @@ matchNSWPStore (Parameters rs pars) (NSWPStore q i fp) = map matchSeg i
         matchPDF :: Map TimeSig NSWProf -> TSParams -> [PMatch]
         matchPDF ps par = [ getRotProb pf r | r <- getRot rs ts ]
           where ts = pTimeSig par
-                pf = getProf ps ts
+                pf = getProf ts ps
           
                 -- Calculates the match for all rotations  
                 getRotProb :: NSWProf -> (Rot, RPrior) -> PMatch

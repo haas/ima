@@ -76,7 +76,7 @@ toTSParams n s f = map toTSParam . keys $ s
   where p = toMeterPrior n :: Map TimeSig Double
   
         lkup :: Map TimeSig a -> TimeSig -> a
-        lkup m t = lookupErr ("toTSParams: timeSig not found: " ++ show t) m t
+        lkup m t = lookupErr "toTSParams:  " t m
        
         toTSParam :: TimeSig -> TSParams
         toTSParam ts = let pdf = lkup f ts 

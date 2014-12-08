@@ -19,8 +19,12 @@ parseTimeSig s = case s of
                    "6/8" -> Right $ TimeSig 6 8 0 0
                    ts    -> Left ("unknown timesignature: " ++ ts)
                    
+lookupE :: (Show k, Ord k) => k -> M.Map k v -> Either String v
+lookupE k m = case M.lookup k m of 
+                Just v  -> Right v
+                Nothing -> Left ("lookupE: could not find key: " ++ show k)
+
+                   
 -- | Looks up a value and if it is not found throws an error
-lookupErr :: Ord k => String -> M.Map k v -> k -> v
-lookupErr s m k = case M.lookup k m of 
-                    Just v  -> v
-                    Nothing -> error s
+lookupErr :: (Show k, Ord k) => String -> k -> M.Map k v ->  v
+lookupErr s k = either (error . (s ++)) id . lookupE k

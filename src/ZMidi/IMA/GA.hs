@@ -42,8 +42,7 @@ import Control.Concurrent.ParallelIO  ( parallel )
 evolveQBinSel :: FilePath -> FilePath -> IO ()
 evolveQBinSel d o = 
 
-  do let csv = "tmp.GA.export.2.csv"
-         -- replace by CLI parameter
+  do let -- replace by CLI parameter
          rs  = "R-Scripts//FitGaus.R"
          ff  = "evolve.final.fit.json"
          -- TODO move config to Constants module
@@ -59,7 +58,9 @@ evolveQBinSel d o =
                  False -- don't rescore archive in each generation
 
      g <- getStdGen
-
+     
+     let csv = "tmp.GA.export." ++ (takeRand (fst $ random g) 4 ['a' ..'z']) ++ ".csv"
+     
      -- Count the meters 
      n <- foldrDir countMeters empty d >>= return . M.filter (> minNrOfProfs)
      
