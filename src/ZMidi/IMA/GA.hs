@@ -28,8 +28,10 @@ import Data.Traversable         ( sequenceA )
 import qualified Data.Map as M  ( filter )
 import GA                       ( Entity(..), GAConfig (..), evolveVerbose )
 import System.Random            
-import System.Directory         ( doesFileExist )
-import ZMidi.IO.Common          ( mapDir, foldrDir, mapDir_ )
+import System.Directory         ( doesFileExist, canonicalizePath
+                                , getDirectoryContents )
+import System.FilePath          ( (</>) )
+import ZMidi.IO.Common          ( mapDir, foldrDir )
 import Control.Monad            ( when )
 import Control.Concurrent.ParallelIO  ( parallel )
 --------------------------------------------------------------------------------
@@ -48,11 +50,11 @@ evolveQBinSel d o =
          cfg = GAConfig 
                  100  -- population size
                  25  -- archive size (best entities to keep track of)
-                 90  -- maximum number of generations
-                 0.5 -- crossover rate (% of entities by crossover)
+                 60  -- maximum number of generations
+                 0.7 -- crossover rate (% of entities by crossover)
                  0.2 -- mutation rate (% of entities by mutation)
                  0.1 -- parameter for crossover (% of split points)
-                 0.1 -- parameter for mutation (% of replaced rotations)
+                 0.2 -- parameter for mutation (% of replaced rotations)
                  True -- whether or not to use checkpointing
                  False -- don't rescore archive in each generation
 
@@ -62,18 +64,17 @@ evolveQBinSel d o =
      n <- foldrDir countMeters empty d >>= return . M.filter (> minNrOfProfs)
      
      -- export the profiles for the dataset given a bin selection
-     x <- doesFileExist $ csv 
-     when (not x) (writeCSVHeader csv >> mapDir_ (exportCSVProfs csv) d)
+     writeCSVHeader csv >> mapDirNP_ (exportCSVProfs csv) d
      
      let tss = keys n
      
-     es <- evolveVerbose g cfg (MinSize 2,MaxSize 9) (d,csv, tss)
-     let (s,ESQBS p) = head es :: (Maybe Double, EvolvedSingleQBS)
-         sel = fromList $ zipWith (\ts rt -> (ts,rt)) tss (repeat p)
+     -- es <- evolveVerbose g cfg (MinSize 2,MaxSize 9) (d,csv, tss)
+     -- let (s,ESQBS p) = head es :: (Maybe Double, EvolvedSingleQBS)
+         -- sel = fromList $ zipWith (\ts rt -> (ts,rt)) tss (repeat p)
          
-     -- es <- evolveVerbose g cfg (MinSize 2,MaxSize 9,keys n) (d,csv)
-     -- let (s,EBS p) = head es :: (Maybe Double, EvolvedQBS)
-         -- sel = fromList p
+     es <- evolveVerbose g cfg (MinSize 2,MaxSize 9,keys n) (d,csv)
+     let (s,EBS p) = head es :: (Maybe Double, EvolvedQBS)
+         sel = fromList p
      
      fit <- sequenceA (mapWithKey (fitMeter ff rs csv) sel) 
      
@@ -94,8 +95,17 @@ evolveQBinSel d o =
      putStrLn ("written parameters to: " ++ o)
 
 
+-- | Applies a function to every file/dir in a directory Not Parallel
+mapDirNP_ :: (FilePath -> IO a) ->  FilePath -> IO ()
+mapDirNP_ f fp = do fs  <- getCurDirectoryContents fp
+                    cin <- canonicalizePath fp
+                    mapM (f . (cin </>)) fs >> return () where
+                 
      
-     
+  -- | Like 'getCurDirectoryContents', but filters the results for "." and ".."
+  getCurDirectoryContents :: FilePath -> IO [FilePath]
+  getCurDirectoryContents fp = getDirectoryContents fp 
+                               >>= return . sort . filter (\x -> x /= "." && x /= "..") 
 --------------------------------------------------------------------------------
 -- GA instances
 --------------------------------------------------------------------------------
