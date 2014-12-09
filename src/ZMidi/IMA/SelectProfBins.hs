@@ -11,7 +11,11 @@ module ZMidi.IMA.SelectProfBins ( getSel
                                 , stdSelection
                                 -- * Select QBins on avg weight
                                 , selectQBins
-                                , sumNSWProf                                
+                                , sumNSWProf
+                                -- * Profile differences
+                                , toDiffMaps
+                                , diffs
+                                , DiffMaps
                                 ) 
                                 where
 
@@ -29,7 +33,7 @@ import Data.Foldable                  ( foldrM )
 import Data.Ord                       ( comparing, Down (..) )
 import Data.Ratio                     ( (%) )
 import Data.Traversable               ( sequence )
-import qualified Data.Map.Strict as M ( map, lookup )
+import qualified Data.Map.Strict as M ( map, lookup, foldr )
 import Data.Map.Strict                ( Map, toAscList, filterWithKey
                                       , findWithDefault, unionWith, insertWith
                                       , foldrWithKey )
@@ -112,9 +116,12 @@ stdSelection d = map (\n -> BarRat (n % d)) $ [0 .. pred d]
 -- right map contains a sum of all maps for witch this is not the case
 type DiffMaps = (Map TimeSig NSWProf, Map TimeSig NSWProf)
 
--- | Add a 'NSWPStore' to a 'DiffMaps'
-diffNSWProf :: DiffMaps -> NSWPStore -> Map TimeSig NSWProf
-diffNSWProf m = diffs . foldr doProfs m . nswps  where
+-- | Add a 'NSWPStore' to a 'DiffMaps' 
+toDiffMaps :: Map TimeSig Int -> DiffMaps -> NSWPStore -> DiffMaps
+toDiffMaps c m = foldr doProfs m . nswps  where
+
+  -- total number of songs in the DB used for normalisation purposes
+  total = fromIntegral . M.foldr (+) 0 $ c :: NSWeight 
 
   doProfs :: (GTMR, Map TimeSig NSWProf) -> DiffMaps -> DiffMaps
   doProfs (GTMR tsgt _, x) d = foldrWithKey doProf d x where
@@ -122,12 +129,19 @@ diffNSWProf m = diffs . foldr doProfs m . nswps  where
     -- check for a ground truth match and sum the profiles accordingly
     doProf :: TimeSig ->  NSWProf -> DiffMaps -> DiffMaps
     doProf ts p (gt, rest)
-      | ts == tsgt = (insertWith mergeNSWProf ts p gt, rest)
-      | otherwise  = (gt, insertWith mergeNSWProf ts p rest)
-
-  -- applies diff to all profiles in DiffMaps
-  diffs :: DiffMaps -> Map TimeSig NSWProf
-  diffs (gts, rests)= unionWith diff gts rests
+      | ts == tsgt = (    insertWith (avg n)           ts p gt  , rest)
+      | otherwise  = (gt, insertWith (avg (total - n)) ts p rest      )
+          where n = fromIntegral $ lookupErr "toDiffMaps: " ts c :: NSWeight
+          
+  -- | merges two 'NSWProf's by summing its values
+  avg :: NSWeight -> NSWProf -> NSWProf -> NSWProf
+  avg n (NSWProf (a, x)) (NSWProf (b, new)) = 
+    NSWProf (a+b, unionWith (\k l -> k + (l / n)) x new)
+          
+      
+-- applies diff to all profiles in DiffMaps
+diffs :: DiffMaps -> Map TimeSig NSWProf
+diffs (gts, rests)= unionWith diff gts rests where
   
   -- calculates the absolute difference between to profiles per bin
   diff :: NSWProf -> NSWProf -> NSWProf
@@ -153,9 +167,10 @@ sumNSWProf m n = foldrM doProf m $ nswps n where
   doProf (GTMR ts _, ps) x =   lookupE ts ps 
                            >>= \p -> return (insertWith mergeNSWProf ts p x)
                         
--- | merges two 'NSWProf's by summing its values
-mergeNSWProf :: NSWProf -> NSWProf -> NSWProf
-mergeNSWProf (NSWProf (a, x)) (NSWProf (b, y))= NSWProf (a+b, unionWith (+) x y)
+  -- | merges two 'NSWProf's by summing its values
+  mergeNSWProf :: NSWProf -> NSWProf -> NSWProf
+  mergeNSWProf (NSWProf (a, x)) (NSWProf (b, y)) = 
+    NSWProf (a+b, unionWith (+) x y)
         
 -- | creates a QBinSelection on a map of averaged NSWProfiles
 selectQBins :: Int -> Map TimeSig NSWProf -> QBinSelection

@@ -8,7 +8,7 @@ import ZMidi.Score.Datatypes
 import ZMidi.Score.Quantise           ( QBins (..) )
 import ZMidi.IO.Common                ( mapDir_, mapDir, foldrDir, readQMidiScore )
 import ZMidi.IO.IMA                   
-import ZMidi.IMA.SelectProfBins       ( selectQBins )
+import ZMidi.IMA.SelectProfBins       ( selectQBins, diffs )
 import ZMidi.IMA.RNSWMatch            ( toRotations )
 import ZMidi.IMA.GTInfo               ( GTInfo, maybeReadGT )
 import ZMidi.IMA.PDF                  ( readPDFs )
@@ -90,7 +90,7 @@ myArgs = [
          ]
 
 -- representing the mode of operation
-data Mode = CSV | Test | Prof | StoreProf | IMA | GARot | SelBin | Train
+data Mode = CSV | Test | Prof | StoreProf | IMA | GA | SelBin | Train | Diff
           | TrainRot deriving (Eq)
 
 -- | An optional argument that is required by certain program modes
@@ -107,10 +107,11 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
                          "profile"    -> Prof
                          "store-prof" -> StoreProf
                          "ima"        -> IMA
-                         "ga-rot"     -> GARot
+                         "ga"         -> GA
                          "select-bin" -> SelBin
                          "train-rot"  -> TrainRot
                          "train"      -> Train
+                         "diff"       -> Diff
                          m         -> usageError arg ("unrecognised mode: " ++ m)
               
               -- get parameters
@@ -159,8 +160,8 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
                                    readNSWPStoreGeneric f >>= either error (analyseProfile g m)
             (Prof , Right _) -> usageError arg "We can only profile a file" 
             
-            (GARot, Left  _) -> usageError arg "We can only evolve on a directory"
-            (GARot, Right d) -> do evolveQBinSel d out 
+            (GA   , Left  _) -> usageError arg "We can only evolve on a directory"
+            (GA   , Right d) -> do evolveQBinSel d out 
           
             (SelBin,Right d) -> foldrDir sumNSWProfs empty d 
                                    >>= writeJSONMap out . selectQBins 8
@@ -170,6 +171,9 @@ main = do arg <- parseArgsIO ArgsComplete myArgs
                                      r <- foldrDir (trainRotPrior m) (empty, empty) d 
                                      writeJSON out . toRotations $ r
             (TrainRot,Left  _) -> usageError arg "We need a directory to train the rotation priors"
+            (Diff    ,Right d) -> do n <- foldrDir countMeters empty d 
+                                     x <- foldrDir (diffNSWProfs n) (empty, empty) d >>= return . diffs
+                                     print x >> print (selectQBins 3 x)
             
           stopGlobalPool -- required for using parallel-IO
 

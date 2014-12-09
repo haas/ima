@@ -28,4 +28,4 @@ normAlpha :: Double
 normAlpha = 1.0
 
 fixedProfSize :: Int
-fixedProfSize = 6
+fixedProfSize = 4

@@ -8,6 +8,7 @@ module ZMidi.IO.IMA ( readNSWPStoreGeneric
                     , readMatchPutLn
                     , trainRotPrior
                     , sumNSWProfs
+                    , diffNSWProfs
                     , train
                     , countMeters
                     -- | * Printing
@@ -29,7 +30,8 @@ import ZMidi.IMA.Internal
 import ZMidi.IMA.Analyse
 import ZMidi.IMA.NSWProf           ( NSWPStore (..), NSWProf, setGT, showGTMRProf )
 import ZMidi.IMA.GTInfo            ( GTInfo (..), GTMR (..) )
-import ZMidi.IMA.SelectProfBins    ( sumNSWProf, filterBin', selectQBins )
+import ZMidi.IMA.SelectProfBins    ( sumNSWProf, filterBin', selectQBins
+                                   , toDiffMaps, diffs, DiffMaps )
 import ZMidi.IMA.Rotations         ( Rotations, stdRotations )
 import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
                                    , matchNSWPStore, pickMaxRotation, RotMaps
@@ -55,7 +57,8 @@ import Data.Binary                 ( encodeFile, decodeFile )
 import Data.List                   ( intercalate ) 
 import Data.Traversable            ( sequenceA )
 import qualified Data.ByteString.Lazy as BL ( appendFile, readFile, writeFile )
-import Control.DeepSeq
+import Control.Arrow               ( (***) )
+import Control.DeepSeq             
 import Data.Aeson                  ( ToJSON (..), FromJSON (..), decode, encode )
 
 --------------------------------------------------------------------------------
@@ -132,8 +135,10 @@ train d o =
      let selectTS = filterWithKey (\y _ -> member y n)
      
      -- Calculate which profile bins have the heaviest spectral weights
-     s <- foldrDir sumNSWProfs empty d 
-          >>= return . selectQBins fixedProfSize . selectTS
+     s <- foldrDir (diffNSWProfs n) (empty, empty) d 
+          >>= return . selectQBins fixedProfSize . diffs . (selectTS *** selectTS)
+     -- s <- foldrDir sumNSWProfs empty d 
+          -- >>= return . selectQBins fixedProfSize . selectTS
      
      -- export the profiles for the dataset given a bin selection
      writeCSVHeader csv >> mapDir_ (exportCSVProfs csv) d
@@ -201,6 +206,11 @@ pHeader p = do putStrLn . summary $ p
 --------------------------------------------------------------------------------
 -- QBin and Metre Selection
 --------------------------------------------------------------------------------
+diffNSWProfs :: Map TimeSig Int -> FilePath -> DiffMaps -> IO (DiffMaps)
+diffNSWProfs c fp d = do n <- readNSWPStoreGeneric fp 
+                         case n >>= return . toDiffMaps c d of
+                           Left  w -> warning fp w >> return d
+                           Right p -> return p
 
 sumNSWProfs :: FilePath -> Map TimeSig NSWProf -> IO (Map TimeSig NSWProf)
 sumNSWProfs fp m = do d <- readNSWPStoreGeneric fp 
