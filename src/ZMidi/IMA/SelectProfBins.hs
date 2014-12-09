@@ -104,23 +104,32 @@ stdSelection d = map (\n -> BarRat (n % d)) $ [0 .. pred d]
 -- Create a QBinSelection based on maximally different bins
 --------------------------------------------------------------------------------
 
+-- | Given an IMA we can fold the analysis into profiles for all candidate time
+-- signatures we expect to find. Naturally only one of these profiles matches 
+-- the true time signature of the piece. The 'DiffMaps' contain two maps 
+-- that contain summed profiles per time signature. The left map contains 
+-- the profile that represents the true (ground truth) time signature. The 
+-- right map contains a sum of all maps for witch this is not the case
 type DiffMaps = (Map TimeSig NSWProf, Map TimeSig NSWProf)
 
--- | Collects all profiles sorted by time signature in one map
+-- | Add a 'NSWPStore' to a 'DiffMaps'
 diffNSWProf :: DiffMaps -> NSWPStore -> Map TimeSig NSWProf
 diffNSWProf m = diffs . foldr doProfs m . nswps  where
 
   doProfs :: (GTMR, Map TimeSig NSWProf) -> DiffMaps -> DiffMaps
   doProfs (GTMR tsgt _, x) d = foldrWithKey doProf d x where
-
+    
+    -- check for a ground truth match and sum the profiles accordingly
     doProf :: TimeSig ->  NSWProf -> DiffMaps -> DiffMaps
     doProf ts p (gt, rest)
       | ts == tsgt = (insertWith mergeNSWProf ts p gt, rest)
       | otherwise  = (gt, insertWith mergeNSWProf ts p rest)
 
+  -- applies diff to all profiles in DiffMaps
   diffs :: DiffMaps -> Map TimeSig NSWProf
   diffs (gts, rests)= unionWith diff gts rests
   
+  -- calculates the absolute difference between to profiles per bin
   diff :: NSWProf -> NSWProf -> NSWProf
   diff (NSWProf (a, gt)) (NSWProf (b, rest)) 
     = NSWProf (a + b, unionWith (\x y -> abs (x - y)) gt rest)
