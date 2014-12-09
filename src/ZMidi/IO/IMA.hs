@@ -31,8 +31,8 @@ import ZMidi.IMA.Analyse
 import ZMidi.IMA.NSWProf           ( NSWPStore (..), NSWProf, setGT, showGTMRProf )
 import ZMidi.IMA.GTInfo            ( GTInfo (..), GTMR (..) )
 import ZMidi.IMA.SelectProfBins    ( sumNSWProf, filterBin', selectQBins
-                                   , toDiffMaps, diffs, DiffMaps, addBin )
-import ZMidi.IMA.Rotations         ( Rotations, stdRotations )
+                                   , toDiffMaps, diffs, DiffMaps )
+import ZMidi.IMA.Rotations         ( stdRotations )
 import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
                                    , matchNSWPStore, pickMaxRotation, RotMaps
                                    , avgResult, evalMeter, printGtPMatch
@@ -52,7 +52,7 @@ import IMA.InnerMetricalAnalysis hiding           ( Time(..) )
 import Text.Printf                 ( printf )
 import System.FilePath             ( takeExtension, takeFileName, (</>), (<.>) )
 import Data.Char                   ( toLower )
-import Data.Ratio                  ( numerator, denominator, (%) )
+import Data.Ratio                  ( numerator, denominator )
 import Data.Binary                 ( encodeFile, decodeFile )
 import Data.List                   ( intercalate ) 
 import Data.Traversable            ( sequenceA )
