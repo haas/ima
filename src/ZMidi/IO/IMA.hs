@@ -31,7 +31,7 @@ import ZMidi.IMA.Analyse
 import ZMidi.IMA.NSWProf           ( NSWPStore (..), NSWProf, setGT, showGTMRProf )
 import ZMidi.IMA.GTInfo            ( GTInfo (..), GTMR (..) )
 import ZMidi.IMA.SelectProfBins    ( sumNSWProf, filterBin', selectQBins
-                                   , toDiffMaps, diffs, DiffMaps )
+                                   , toDiffMaps, diffs, DiffMaps, addBin )
 import ZMidi.IMA.Rotations         ( Rotations, stdRotations )
 import ZMidi.IMA.RNSWMatch         ( PMatch, pickMeters, dontPickMeters
                                    , matchNSWPStore, pickMaxRotation, RotMaps
@@ -52,7 +52,7 @@ import IMA.InnerMetricalAnalysis hiding           ( Time(..) )
 import Text.Printf                 ( printf )
 import System.FilePath             ( takeExtension, takeFileName, (</>), (<.>) )
 import Data.Char                   ( toLower )
-import Data.Ratio                  ( numerator, denominator )
+import Data.Ratio                  ( numerator, denominator, (%) )
 import Data.Binary                 ( encodeFile, decodeFile )
 import Data.List                   ( intercalate ) 
 import Data.Traversable            ( sequenceA )
@@ -136,7 +136,8 @@ train d o =
      
      -- Calculate which profile bins have the heaviest spectral weights
      s <- foldrDir (diffNSWProfs n) (empty, empty) d 
-          >>= return . selectQBins fixedProfSize . diffs . (selectTS *** selectTS)
+          >>= return -- . addBin (BarRat (0 % 1)) works well, but a bit ad-hoc
+                     . selectQBins fixedProfSize . diffs . (selectTS *** selectTS)
      -- s <- foldrDir sumNSWProfs empty d 
           -- >>= return . selectQBins fixedProfSize . selectTS
      

@@ -10,12 +10,14 @@ module ZMidi.IMA.SelectProfBins ( getSel
                                 , QBinSelection
                                 , stdSelection
                                 -- * Select QBins on avg weight
-                                , selectQBins
                                 , sumNSWProf
                                 -- * Profile differences
                                 , toDiffMaps
                                 , diffs
                                 , DiffMaps
+                                -- * Utilities
+                                , selectQBins
+                                , addBin
                                 ) 
                                 where
 
@@ -28,7 +30,7 @@ import ZMidi.IMA.GTInfo               ( GTMR (..) )
 import ZMidi.IMA.Parameters           ( Parameters (..), TSParams (..), getParams )
 import ZMidi.IMA.Constants            ( normAlpha )
 
-import Data.List                      ( sort, sortBy )
+import Data.List                      ( sort, sortBy, nub )
 import Data.Foldable                  ( foldrM )
 import Data.Ord                       ( comparing, Down (..) )
 import Data.Ratio                     ( (%) )
@@ -171,7 +173,11 @@ sumNSWProf m n = foldrM doProf m $ nswps n where
   mergeNSWProf :: NSWProf -> NSWProf -> NSWProf
   mergeNSWProf (NSWProf (a, x)) (NSWProf (b, y)) = 
     NSWProf (a+b, unionWith (+) x y)
-        
+
+--------------------------------------------------------------------------------
+-- Utilities
+--------------------------------------------------------------------------------
+    
 -- | creates a QBinSelection on a map of averaged NSWProfiles
 selectQBins :: Int -> Map TimeSig NSWProf -> QBinSelection
 selectQBins bs = M.map select where
@@ -182,4 +188,5 @@ selectQBins bs = M.map select where
          . sortBy (comparing (Down . snd))  -- sort by weight
          . toAscList . snd . nswprof        -- ignore the nr of bars
 
-                      
+addBin :: BarRat -> QBinSelection -> QBinSelection
+addBin b = let f x = sort $ nub (b : x) in M.map f
