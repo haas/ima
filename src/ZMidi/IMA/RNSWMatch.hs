@@ -132,7 +132,7 @@ pickMaxRotation g m = mapM (fmap pick . filtr) g >>= foldrM toRot m
         pick :: (TimeSig, [PMatch]) -> (TimeSig, Rot)
         pick (t, ms) = (t, pmRot $ maximumBy (compare `on` pmatch) ms)
 
-        -- filter all rotations that do not match the gt        
+        -- filter all rotations that match the gt        
         filtr :: (GTMR, [PMatch]) -> Either String (TimeSig,[PMatch])
         filtr (GTMR t _, ms) = case filter (\p -> pmTimeSig p == t) $ ms of
           [] -> Left  ("TimeSignature not supported " ++ show t)
