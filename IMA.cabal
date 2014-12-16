@@ -1,6 +1,6 @@
-name:                zmidi-tools
+name:                IMA
 version:             0.2.0.0
-synopsis:            Representing MIDI data as a simple score using the zmidi-core library
+synopsis:            Inner Metrical Analysis
 -- description:         
 license:             LGPL-3
 license-file:        LICENSE
