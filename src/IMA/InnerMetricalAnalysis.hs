@@ -45,8 +45,8 @@ import qualified Data.Vector as V ( fromList, toList, length, empty, replicate )
 import Data.Vector.Mutable        ( MVector )
 import Data.Vector.Mutable   as MV ( unsafeRead, unsafeWrite )
 import Data.Foldable              ( foldrM )
-import Control.Monad.ST
-import Control.Monad.Primitive
+import Control.Monad.ST           ( runST )
+import Control.Monad.Primitive    ( PrimMonad (..) )
 import Data.Binary                ( Binary )
 import Text.Printf                ( PrintfArg )
 
