@@ -1,0 +1,48 @@
+name:                IMA
+version:             0.2.0.0
+synopsis:            Inner Metrical Analysis
+-- description:         
+license:             LGPL-3
+license-file:        LICENSE
+author:              W. Bas de Haas
+maintainer:          W.B.deHaas@uu.nl
+copyright:           2012--2014, Utrecht University
+category:            Music
+build-type:          Simple
+tested-with:         GHC == 7.6.1, GHC == 7.8.2
+cabal-version:       >=1.8
+
+executable IMA
+  main-is:             IMAMain.hs
+  hs-source-dirs:      src
+  -- other-modules:       
+  build-depends:       base >= 4.4 && < 4.8, 
+                       containers >= 0.5.0.0,
+                       vector >= 0.10.0.1, 
+                       filepath ==1.3.*,
+                       QuickCheck >= 1.0 && < 2.1,
+                       primitive >= 0.5.0.1,
+                       binary >= 0.7.1,
+                       bytestring >= 0.10.4,
+                       parseargs >= 0.1.5.2
+  ghc-options:         -Wall  -O2
+
+library   
+  exposed-modules:     IMA.InnerMetricalAnalysis
+                       IMA.InnerMetricalAnalysisOld
+                       IMA.LocalMeter
+  hs-source-dirs:      src
+  
+  -- TODO create test suite
+  other-modules:       IMA.IMATest 
+   
+  build-depends:       base >= 4.4 && < 4.8, 
+                       containers >= 0.5.0.0,
+                       vector >= 0.10.0.1, 
+                       filepath ==1.3.*,
+                       QuickCheck >= 1.0 && < 2.1,
+                       primitive >= 0.5.0.1,
+                       binary >= 0.7.1,
+                       bytestring >= 0.10.4,
+                       parseargs >= 0.1.5.2
+  ghc-options:         -Wall  -O2
