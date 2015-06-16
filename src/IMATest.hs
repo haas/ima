@@ -1,4 +1,19 @@
-module IMA.IMATest where
+{-# OPTIONS_GHC -Wall                    #-}
+--------------------------------------------------------------------------------
+-- |
+-- Module      :  Main
+-- Copyright   :  (c) 2015 Utrecht University
+-- License     :  LGPL
+--
+-- Maintainer  :  W.B.deHaas@uu.nl
+-- Stability   :  experimental
+-- Portability :  non-portable
+--
+-- Summary: Tests the IMA program
+--
+--------------------------------------------------------------------------------
+
+module Main where
 
 import IMA.LocalMeter
 import IMA.InnerMetricalAnalysis
