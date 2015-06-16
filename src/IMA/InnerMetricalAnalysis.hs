@@ -37,7 +37,7 @@ module IMA.InnerMetricalAnalysis ( -- * Types for Local Meters
                              ) where
 
 import Data.List                  ( foldl' )
-import Data.IntMap                ( empty, IntMap, insert, toAscList, elems
+import Data.IntMap.Strict         ( empty, IntMap, insert, toAscList, elems
                                   , foldrWithKey, insertWith, split
                                   , filterWithKey, mapKeysMonotonic, toList )
 import qualified Data.IntMap as M ( lookup, null, map )
@@ -227,7 +227,7 @@ getMetricMap (Options ml mP pv) ons = foldrWithKey onePeriod initMap
        w = MWeight (l ^ pv)
        
        addWeight :: Int -> MWeightMap -> MWeightMap
-       addWeight o m'' = insertWith (+) o w m''
+       addWeight o m'' = w `seq` insertWith (+) o w m''
 
 -- | The spectral weight is based on the extension of each local metre throughout 
 -- the entire piece.
@@ -300,10 +300,10 @@ getSpectralVec (Options ml mP pv) ons grid = runST $ (initVec >>= process >>= fr
                        in dropWhile (< start) [ rm, (rm + p) .. end ]
    
    onePeriod :: (PrimMonad m) => (Int, OnsetMap) -> MVecSW m -> m (MVecSW m)
-   onePeriod (p, om) wm = foldrM oneMeter wm (toList om) where
+   onePeriod (p, om) wm = foldrM oneMeter wm . toList $ om where
      
      oneMeter :: (PrimMonad m) => (Int, Len) -> MVecSW m -> m (MVecSW m)
-     oneMeter (t, Len l) mv = foldrM addWeight mv $ spectralGrid t p where
+     oneMeter (t, Len l) mv = foldrM addWeight mv . spectralGrid t $ p where
        
        -- addWeigth is executed very often, hence we pre-compute some values
        w  = SWeight $ fromIntegral (l ^ pv)
@@ -313,4 +313,4 @@ getSpectralVec (Options ml mP pv) ons grid = runST $ (initVec >>= process >>= fr
        {-# INLINE addWeight #-}
        addWeight i mv' = do curW <- MV.unsafeRead mv' (toGridIx i) --no bounds checking
                             MV.unsafeWrite mv' (toGridIx i) (curW + w)
-                            return mv'
+                            curW `seq` return mv'
