@@ -25,15 +25,16 @@ module IMA.InnerMetricalAnalysis ( -- * Types for Local Meters
                              , MWeight (..)
                              , SWeight (..)
                              , Options (..)
-                             , showMeterMap
+                             , MeterMap
+                             , OnsetMap
                              -- * The Inner Metrical Analysis
                              , getLocalMeters
                              , getMetricWeight
                              , getMetricWeightGrid
                              , getSpectralWeight
                              -- * Utilities
-                             , maxPeriod
                              , addMaxPerCheck
+                             , showMeterMap
                              ) where
 
 import Data.List                  ( foldl' )
@@ -62,7 +63,12 @@ data Options = Options { minPer :: Period
 -- MeterMap and printing it
 --------------------------------------------------------------------------------
 
-type MeterMap = IntMap (IntMap Len)
+-- | An 'OnsetMap' stores the for a particular 'Period' the starting position
+-- and the 'Len'gth
+type OnsetMap = IntMap Len
+
+-- | A 'MeterMap' stores all onsets and lengths for a range of 'Period's.
+type MeterMap = IntMap OnsetMap
 
 showMeterMap :: MeterMap -> String
 showMeterMap = concatMap showPer . toAscList 
@@ -84,11 +90,13 @@ showMeter p (t, Len l) =
 -- the base of note onsets. The model considers all the pulses, called 
 -- local metres, that can overlay with each other with very different periods 
 -- and shifted at all phases.
-getLocalMeters :: Period -> Period -> [Time] -> MeterMap
+getLocalMeters :: Period -> Maybe Period -> [Time] -> MeterMap
 getLocalMeters _  _   []  = empty
-getLocalMeters ml mxP ons = scaleMeterMap ml 
-                          $ foldl' onePeriod empty [1, 2 .. (mxP `div` ml)] where
+getLocalMeters ml mmx ons = scaleMeterMap ml 
+                          $ foldl' onePeriod empty [1, 2 .. (mx `div` ml)] where
    
+   -- The maximal period is either given as a parameter or it is the 
+   mx = maybe (maxPeriod ons) id mmx :: Period
    -- normalise the onset times by dividing them by the minimum length
    ons' = divideByMinLength ml ons 
    -- pre-process onsets for fast lookup
@@ -103,6 +111,12 @@ getLocalMeters ml mxP ons = scaleMeterMap ml
              | otherwise                       =            l
                  where x = getLength v p (Time t)
 
+-- | Calculates the default maximum period, i.e. the position of the latest 
+-- onset divided by two.
+maxPeriod :: [Time] -> Period
+maxPeriod [] = error "maxPeriod: empty list"
+maxPeriod ts = Period ((time . last $ ts) `div` 2)
+                 
 divideByMinLength :: Period -> [Time] -> [Time]
 divideByMinLength (Period l) = map divErr  where
 
@@ -185,7 +199,6 @@ newtype MWeight = MWeight {mweight :: Int}
                   deriving ( Eq, Show, Num, Ord, Enum, Real, Integral, Binary, PrintfArg )
  
 type MWeightMap = IntMap MWeight
-type OnsetMap   = IntMap Len
 
 -- | Places the metric weights on a grid to have the same interface as 
 -- 'getSpectralWeights', the grid positions without an onset have weight 0.
@@ -211,9 +224,7 @@ getMetricWeight opt ons = elems . getMetricMap opt $ ons
 
 getMetricMap :: Options -> [Time] -> MWeightMap
 getMetricMap (Options ml mP pv) ons = foldrWithKey onePeriod initMap 
-                                    $ getLocalMeters ml mP' ons where
-   
-   mP' = maybe (maxPeriod ons) id mP :: Period
+                                    $ getLocalMeters ml mP ons where
    
    initMap :: MWeightMap 
    initMap = foldr (\o m -> insertWith (+) o (MWeight 0) m) empty (map time ons)
@@ -249,38 +260,16 @@ createGrid p os = [ time (head os)
                   , (period (minPer p) + time (head os)) 
                   .. time (last os)
                   ]
-
-maxPeriod :: [Time] -> Period
-maxPeriod [] = error "maxPeriod: empty list"
-maxPeriod ts = Period ((time . last $ ts) `div` 2)
-
--- | Tests whether 'maxPeriod' is not more than 1.5 times the median or
--- less then 05 times the median of the onsets. This function can be used
--- to flag outliers as they can bias the calculation of IMA. After all, one 
--- very late onset, can bias the maximal period and trigger quite a lot of
--- (useless) computation
-maxPeriodTest :: [Time] -> Bool
-maxPeriodTest [] = error "maxPeriodTest: empty list"
-maxPeriodTest ts = let md = fromIntegral (ts !! (length ts `div` 2)) :: Float
-                       mx = fromIntegral (maxPeriod ts)              :: Float
-                   in (1.5 * mx) > md && (0.5 * mx) < md
-
--- | combines 'maxPeriodTest' with an appropriate error message
-addMaxPerCheck :: [Time] -> Either String [Time]
-addMaxPerCheck ts | maxPeriodTest ts = Right ts
-                  | otherwise        = Left "spurious onsets found"
                    
 type MVecSW m = MVector (PrimState m) SWeight 
 
 getSpectralVec :: Options -> [Time] -> [Int] -> Vector SWeight
 getSpectralVec  _                 _   []   = V.empty
 getSpectralVec (Options ml mP pv) ons grid = runST $ (initVec >>= process >>= freeze) where
-
-   mP' = maybe (maxPeriod ons) id mP :: Period
    
    -- the main fold that processes all meters and calculates all weights
    process :: (PrimMonad m) => MVecSW m -> m (MVecSW m)
-   process v = foldrM onePeriod v . toList . getLocalMeters ml mP' $ ons
+   process v = foldrM onePeriod v . toList . getLocalMeters ml mP $ ons
    
    -- Initialise a mutable Vector based on the grid positions
    initVec :: (PrimMonad m) => m (MVecSW m)
@@ -314,3 +303,24 @@ getSpectralVec (Options ml mP pv) ons grid = runST $ (initVec >>= process >>= fr
        addWeight i mv' = do curW <- MV.unsafeRead mv' (toGridIx i) --no bounds checking
                             MV.unsafeWrite mv' (toGridIx i) (curW + w)
                             curW `seq` return mv'
+
+                            
+--------------------------------------------------------------------------------
+-- Utilities
+--------------------------------------------------------------------------------
+
+-- | Tests whether 'maxPeriod' is not more than 1.5 times the median or
+-- less then 05 times the median of the onsets. This function can be used
+-- to flag outliers as they can bias the calculation of IMA. After all, one 
+-- very late onset, can bias the maximal period and trigger quite a lot of
+-- (useless) computation
+maxPeriodTest :: [Time] -> Bool
+maxPeriodTest [] = error "maxPeriodTest: empty list"
+maxPeriodTest ts = let md = fromIntegral (ts !! (length ts `div` 2)) :: Float
+                       mx = fromIntegral (maxPeriod ts)              :: Float
+                   in (1.5 * mx) > md && (0.5 * mx) < md
+
+-- | combines 'maxPeriodTest' with an appropriate error message
+addMaxPerCheck :: [Time] -> Either String [Time]
+addMaxPerCheck ts | maxPeriodTest ts = Right ts
+                  | otherwise        = Left "spurious onsets found"

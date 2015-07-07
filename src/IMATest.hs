@@ -81,7 +81,7 @@ pLocalMeter :: Period -> [Time] -> Bool
 pLocalMeter l@(Period p) o = 
   let o'   = map (* Time p) o 
       tst  = toNewMeterMap (getLocalMetersOld l o') 
-           == getLocalMeters l (maxPeriod o') o'
+           == getLocalMeters l Nothing o'
   in traceShow (map ((* p) . time) o) tst
   
 toNewMeterMap :: IntMap [(Time, Len)] -> IntMap (IntMap Len)
