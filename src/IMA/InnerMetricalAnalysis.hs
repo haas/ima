@@ -35,11 +35,12 @@ module IMA.InnerMetricalAnalysis ( -- * Types for Local Meters
                              -- * Utilities
                              , addMaxPerCheck
                              , showMeterMap
+                             , toPhaseMap
                              ) where
 
 import Data.List                  ( foldl' )
 import Data.IntMap.Strict         ( empty, IntMap, insert, toAscList, elems
-                                  , foldrWithKey, insertWith, split
+                                  , foldrWithKey, insertWith, split, mapWithKey
                                   , filterWithKey, mapKeysMonotonic, toList )
 import qualified Data.IntMap as M ( lookup, null, map )
 import Data.Vector                ( Vector, freeze, thaw, unsafeIndex )
@@ -324,3 +325,26 @@ maxPeriodTest ts = let md = fromIntegral (ts !! (length ts `div` 2)) :: Float
 addMaxPerCheck :: [Time] -> Either String [Time]
 addMaxPerCheck ts | maxPeriodTest ts = Right ts
                   | otherwise        = Left "spurious onsets found"
+                  
+-- | An 'PhaseMap' aggregates the for a particular 'Period' all meters that 
+-- have an starting postiotion that is in phase.
+type PhaseMap = IntMap Len
+
+-- | A 'MeterMap' stores all phases and lengths for a range of 'Period's.
+type PeriodPhaseMap = IntMap PhaseMap
+
+preDomPulse :: Period -> Maybe Period -> [Time] -> PeriodPhaseMap
+preDomPulse mn mx ons = toPhaseMap $ getLocalMeters mn mx ons where
+
+toPhaseMap :: MeterMap -> PeriodPhaseMap
+toPhaseMap =  mapWithKey onePeriod where
+              
+   onePeriod :: Int -> OnsetMap -> PhaseMap 
+   onePeriod p om = foldrWithKey oneMeter empty om where
+   
+     oneMeter :: Int -> Len -> PhaseMap -> PhaseMap
+     oneMeter t l pm = insertWith (+) (t `mod` p) l pm
+
+
+
+                  
