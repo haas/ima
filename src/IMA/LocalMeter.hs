@@ -5,6 +5,7 @@
 module IMA.LocalMeter ( Time   (..)
                       , Period (..)
                       , Len    (..)
+                      , Phase  (..)
                       , genOnsets
                       , factors
                       ) where
@@ -17,7 +18,9 @@ newtype Period = Period { period :: Int }
                         deriving ( Eq, Show, Num, Ord, Enum, Real, Integral )
 newtype Time   = Time   { time   :: Int }
                         deriving ( Eq, Show, Num, Ord, Enum, Real, Integral )
-
+newtype Phase  = Phase  { phase  :: Int }
+                        deriving ( Eq, Show, Num, Ord, Enum, Real, Integral )
+                        
 instance Arbitrary Len where
      arbitrary = choose (2,10) >>= return . Len
 

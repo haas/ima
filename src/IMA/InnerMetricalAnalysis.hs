@@ -36,6 +36,7 @@ module IMA.InnerMetricalAnalysis ( -- * Types for Local Meters
                              , addMaxPerCheck
                              , showMeterMap
                              , toPhaseMap
+                             , findMaxLocalMeter
                              ) where
 
 import Data.List                  ( foldl' )
@@ -345,6 +346,18 @@ toPhaseMap =  mapWithKey onePeriod where
      oneMeter :: Int -> Len -> PhaseMap -> PhaseMap
      oneMeter t l pm = insertWith (+) (t `mod` p) l pm
 
-
+findMaxLocalMeter :: PeriodPhaseMap -> (Period, Phase, Len)
+findMaxLocalMeter = foldrWithKey onePeriod (0,0,0) where
+ 
+  onePeriod :: Int -> PhaseMap -> (Period, Phase, Len) -> (Period, Phase, Len)
+  onePeriod p m y@(_,_,l) | l == l'   = y
+                          | otherwise = (Period p, ph, l') 
+                          
+    where  (ph,l') = foldrWithKey maxLen (-1,l) m
+  
+  maxLen :: Int -> Len -> (Phase, Len) -> (Phase, Len)
+  maxLen ph l x | l > snd x = (Phase ph, l)
+                | otherwise = x
+  
 
                   
