@@ -328,7 +328,7 @@ addMaxPerCheck ts | maxPeriodTest ts = Right ts
                   | otherwise        = Left "spurious onsets found"
                   
 -- | An 'PhaseMap' aggregates the for a particular 'Period' all meters that 
--- have an starting postiotion that is in phase.
+-- have an starting position that is in phase.
 type PhaseMap = IntMap Len
 
 -- | A 'MeterMap' stores all phases and lengths for a range of 'Period's.
@@ -358,6 +358,10 @@ findMaxLocalMeter = foldrWithKey onePeriod (0,0,0) where
   maxLen :: Int -> Len -> (Phase, Len) -> (Phase, Len)
   maxLen ph l x | l > snd x = (Phase ph, l)
                 | otherwise = x
+
+-- | Sums the length of all local meters of a given period
+periodReps :: MeterMap -> IntMap Len
+periodReps = undefined
   
 
                   
