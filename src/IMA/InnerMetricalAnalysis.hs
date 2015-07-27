@@ -40,7 +40,7 @@ module IMA.InnerMetricalAnalysis ( -- * Types for Local Meters
                              , findMostRepPeriod
                              ) where
 
-import Data.List                  ( foldl' )
+import Data.List                  ( foldl', nub )
 import Data.IntMap.Strict         ( empty, IntMap, insert, toAscList, elems
                                   , foldrWithKey, insertWith, split, mapWithKey
                                   , filterWithKey, mapKeysMonotonic, toList )
@@ -60,7 +60,9 @@ import IMA.LocalMeter
 
 data Options = Options { minPer :: Period
                        , maxPer :: Maybe Period
+                       , minLen :: Len
                        , pVal   :: Int
+                       , tol    :: Time
                        } deriving (Eq, Show)
 
 --------------------------------------------------------------------------------
@@ -94,24 +96,24 @@ showMeter p (t, Len l) =
 -- the base of note onsets. The model considers all the pulses, called
 -- local metres, that can overlay with each other with very different periods
 -- and shifted at all phases.
-getLocalMeters :: Period -> Maybe Period -> [Time] -> MeterMap
-getLocalMeters _  _   []  = empty
-getLocalMeters ml mmx ons = scaleMeterMap ml
-                          $ foldl' onePeriod empty [1, 2 .. (mx `div` ml)] where
+getLocalMeters :: Len -> Time -> Period -> Maybe Period -> [Time] -> MeterMap
+getLocalMeters _  _ _  _   []  = empty
+getLocalMeters ml t mp mmx ons = scaleMeterMap mp
+                            $ foldl' onePeriod empty [1, 2 .. (mx `div` mp)] where
 
    -- The maximal period is either given as a parameter or it is the
    mx = maybe (maxPeriod ons) id mmx :: Period
    -- normalise the onset times by dividing them by the minimum length
-   ons' = divideByMinLength ml ons
+   ons' = divideByMinLength mp ons
    -- pre-process onsets for fast lookup
-   v    = V.fromList $ onsetGrid [0 .. last ons'] ons'
+   v    = V.fromList . onsetGrid [0 .. last ons'] . addTolerance t $ ons'
 
    onePeriod :: MeterMap -> Period -> MeterMap
    onePeriod m p = insertMeters (factors p) m p . foldl' oneMeter empty $ ons'
 
      where oneMeter :: OnsetMap -> Time -> OnsetMap
            oneMeter l (Time t)
-             | (len x) >= 2 && isMax p l p t x = insert t x l
+             | x >= ml && isMax p l p t x = insert t x l
              | otherwise                       =            l
                  where x = getLength v p (Time t)
 
@@ -146,6 +148,24 @@ onsetGrid (g:gs) (o:os) | g == o = True  : onsetGrid gs    os
                         | g <  o = False : onsetGrid gs (o:os)
                         | o >  g = error "onsetGrid: non-monotone onsets"
 onsetGrid _      _     = error "onsetGrid: non-monotone onsets"
+
+-- | adds onsets that are 'Time' steps adjacent to the provided onsets. If the
+-- tolerance is 1 an onset 4 will yield [3,4,5], e.g.
+-- 
+-- >>> map time $ addTolerance 1 [1,4,9,11]
+-- >>> [0,1,2,3,4,5,8,9,10,11]
+--
+-- >>> map time $ addTolerance 2 [1,9,19]
+-- >>> [0,1,2,3,7,8,9,10,11,17,18,19]
+-- 
+-- >>> map time $ addTolerance 0 [1,9,19]
+-- >>> [0,9,19]
+-- 
+addTolerance :: Time -> [Time] -> [Time]
+addTolerance t os = nub . filter g . concatMap f $ os where 
+  f o = map (+ o) [negate t .. t]
+  g o = o >= 0 && o <= m
+  m   = maximum os
 
 
 -- | Calculates the length of a local meter by projecting it forward. The
@@ -227,8 +247,8 @@ getMetricWeight :: Options -> [Time] -> [MWeight]
 getMetricWeight opt ons = elems . getMetricMap opt $ ons
 
 getMetricMap :: Options -> [Time] -> MWeightMap
-getMetricMap (Options ml mP pv) ons = foldrWithKey onePeriod initMap
-                                    $ getLocalMeters ml mP ons where
+getMetricMap (Options ml mP x pv tol) ons = foldrWithKey onePeriod initMap
+                                        $ getLocalMeters x tol ml mP ons where
 
    initMap :: MWeightMap
    initMap = foldr (\o m -> insertWith (+) o (MWeight 0) m) empty (map time ons)
@@ -269,11 +289,11 @@ type MVecSW m = MVector (PrimState m) SWeight
 
 getSpectralVec :: Options -> [Time] -> [Int] -> Vector SWeight
 getSpectralVec  _                 _   []   = V.empty
-getSpectralVec (Options ml mP pv) ons grid = runST $ (initVec >>= process >>= freeze) where
+getSpectralVec (Options ml mP x pv tol) ons grid = runST $ (initVec >>= process >>= freeze) where
 
    -- the main fold that processes all meters and calculates all weights
    process :: (PrimMonad m) => MVecSW m -> m (MVecSW m)
-   process v = foldrM onePeriod v . toList . getLocalMeters ml mP $ ons
+   process v = foldrM onePeriod v . toList . getLocalMeters x tol ml mP $ ons
 
    -- Initialise a mutable Vector based on the grid positions
    initVec :: (PrimMonad m) => m (MVecSW m)
@@ -336,8 +356,9 @@ type PhaseMap = IntMap Len
 -- | A 'MeterMap' stores all phases and lengths for a range of 'Period's.
 type PeriodPhaseMap = IntMap PhaseMap
 
-preDomPulse :: Period -> Maybe Period -> [Time] -> PeriodPhaseMap
-preDomPulse mn mx ons = toPhaseMap $ getLocalMeters mn mx ons where
+preDomPulse :: Options -> [Time] -> PeriodPhaseMap
+preDomPulse  (Options ml mP x _pv tol) ons = 
+  toPhaseMap $ getLocalMeters x tol ml mP ons 
 
 toPhaseMap :: MeterMap -> PeriodPhaseMap
 toPhaseMap =  mapWithKey onePeriod where

@@ -55,7 +55,7 @@ main :: IO ()
 main = 
   do arg <- parseArgsIO ArgsComplete myArgs
      -- check whether we have a usable mode
-     let ops = Options 1 (fmap Period $ getArg arg IMAL) (fromJust $ getArg arg IMAP)
+     let ops = Options 1 (fmap Period $ getArg arg IMAL) 2 (fromJust $ getArg arg IMAP) 0
          mode = case (getRequiredArg arg Mode) of
                   "spectral" -> \h -> mapM_ (hPrint h . sweight . snd) . getSpectralWeight ops 
                   "metrical" -> \h -> mapM_ (hPrint h . mweight . snd) . getMetricWeightGrid ops 
