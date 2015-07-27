@@ -35,8 +35,8 @@ module IMA.InnerMetricalAnalysis ( -- * Types for Local Meters
                              -- * Utilities
                              , addMaxPerCheck
                              , showMeterMap
-                             , toPhaseMap
-                             , findMaxLocalMeter
+                             -- , toPhaseMap
+                             -- , findMaxLocalMeter
                              , findMostRepPeriod
                              ) where
 
@@ -356,6 +356,7 @@ type PhaseMap = IntMap Len
 -- | A 'MeterMap' stores all phases and lengths for a range of 'Period's.
 type PeriodPhaseMap = IntMap PhaseMap
 
+{-
 preDomPulse :: Options -> [Time] -> PeriodPhaseMap
 preDomPulse  (Options ml mP x _pv tol) ons = 
   toPhaseMap $ getLocalMeters x tol ml mP ons 
@@ -377,7 +378,7 @@ findMaxLocalMeter = foldrWithKey onePeriod (0,0,0) where
                           | otherwise = (Period p, Phase ph, l')
 
     where  (ph,l') = findMaxValuePair (-1,l) m
-
+-}
 -- | Finds the Key-Value pair with maximal value. The first argument is the
 -- default pair
 findMaxValuePair :: Ord a => (Int,a) -> IntMap a -> (Int, a)
