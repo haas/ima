@@ -36,7 +36,14 @@ main = do putStrLn "Testing IMA ..."
           exitSuccess
                   
 stdOpts :: Options
-stdOpts = Options 1 Nothing 2
+stdOpts = Options 1       -- minimal period
+                  Nothing -- optional maximal period
+                  2       -- minimal local meter length
+                  2       -- p-value
+                  0       -- tolerance: 0 means direct hit, 1 means that a 
+                          -- match 1 frame/tick on both sides of an onset will
+                          -- continue a local meter, 2 will do the same for 
+                          -- 2 ticks/frames etc... 
                   
 --------------------------------------------------------------------------------
 -- HUnit testing
@@ -54,7 +61,7 @@ oldVSnew = do tst <- quickCheckResult (pSpectralWeight stdOpts)
 
 largeSpectral = do ons <- randomOnsets 5000
                    print . reverse . take 10 . reverse 
-                         . getSpectralWeight (Options 1 (Just (2 ^ 14)) 2) $ ons
+                         . getSpectralWeight (Options 1 (Just (2 ^ 14)) 2 2 0) $ ons
           -- print (getMetricWeight 1 ons)
               
 randomOnsets :: Int -> IO [Time]
@@ -81,7 +88,7 @@ pLocalMeter :: Period -> [Time] -> Bool
 pLocalMeter l@(Period p) o = 
   let o'   = map (* Time p) o 
       tst  = toNewMeterMap (getLocalMetersOld l o') 
-           == getLocalMeters l Nothing o'
+           == getLocalMeters 2 0 l Nothing o'
   in traceShow (map ((* p) . time) o) tst
   
 toNewMeterMap :: IntMap [(Time, Len)] -> IntMap (IntMap Len)

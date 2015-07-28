@@ -58,10 +58,20 @@ import Text.Printf                ( PrintfArg )
 
 import IMA.LocalMeter
 
-data Options = Options { minPer :: Period
+data Options = Options { -- | minimal period
+                         minPer :: Period
+                         -- | optional maximal period, if Nothing is provided
+                         -- halve of the maximal possible period (i.e. the 
+                         -- length of the piece) will be used
                        , maxPer :: Maybe Period
+                         -- | minimal local meter length, should be 2 by default
                        , minLen :: Len
+                         -- | p-value, should be 2 by default
                        , pVal   :: Int
+                         -- | tolerance: 0 means direct hit, 1 means that a 
+                         -- match 1 frame/tick on both sides of an onset will
+                         -- continue a local meter, 2 will do the same for 
+                         -- 2 ticks/frames etc... 
                        , tol    :: Time
                        } deriving (Eq, Show)
 
